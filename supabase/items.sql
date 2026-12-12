@@ -5,6 +5,7 @@ create table items (
   id           bigint generated always as identity primary key,
   category     text not null check (category in (
                  '싱글몰트 위스키', '블렌디드 위스키', '아메리칸 위스키',
+                 '재패니즈 위스키', '아이리시 위스키',
                  '꼬냑', '데낄라', '맥주', '칵테일용 주류')),                  -- 분류
   name         text not null,                                              -- 품목 이름
   unit         text not null check (unit in ('병', '개', 'kg', '팩', '박스')), -- 세는 단위

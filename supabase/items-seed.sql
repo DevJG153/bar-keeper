@@ -1,4 +1,4 @@
--- 재고 품목 164개. src/data/sampleItems.ts와 같은 목록이다.
+-- 재고 품목 184개. src/data/sampleItems.ts와 같은 목록이다.
 -- 품목과 분류는 실제 매장 목록과 메뉴판을 따르고, 수량과 기준 수량은 임시 값이다.
 -- items.sql을 실행한 뒤 SQL Editor에서 실행한다.
 
@@ -127,6 +127,26 @@ insert into items (category, name, unit, quantity, min_quantity) values
   ('아메리칸 위스키', 'Evan Williams', '병', 2, 1),
   ('아메리칸 위스키', 'Booker''s', '병', 2, 1),
   ('아메리칸 위스키', 'Four Roses', '병', 2, 1),
+  ('재패니즈 위스키', 'Hibiki Harmony', '병', 2, 1),
+  ('재패니즈 위스키', 'Hibiki 17', '병', 2, 1),
+  ('재패니즈 위스키', 'Yamazaki 12', '병', 2, 1),
+  ('재패니즈 위스키', 'Yamazaki 18', '병', 2, 1),
+  ('재패니즈 위스키', 'Yamazaki Distiller''s Reserve', '병', 2, 1),
+  ('재패니즈 위스키', 'Hakushu Distiller''s Reserve', '병', 2, 1),
+  ('재패니즈 위스키', 'Hakushu 18', '병', 2, 1),
+  ('재패니즈 위스키', 'Yoichi Single Malt', '병', 2, 1),
+  ('재패니즈 위스키', 'Miyagikyo Single Malt', '병', 2, 1),
+  ('재패니즈 위스키', 'Taketsuru Pure Malt', '병', 2, 1),
+  ('재패니즈 위스키', 'Nikka From the Barrel', '병', 2, 1),
+  ('재패니즈 위스키', 'Nagahama First Batch', '병', 2, 1),
+  ('재패니즈 위스키', 'Nagahama Second Batch', '병', 2, 1),
+  ('재패니즈 위스키', 'Nagahama Third Batch', '병', 2, 1),
+  ('재패니즈 위스키', 'Nagahama Wmg x SCK', '병', 2, 1),
+  ('재패니즈 위스키', 'Nagahama Mont-Perat Batch', '병', 2, 1),
+  ('아이리시 위스키', 'Jameson', '병', 2, 1),
+  ('아이리시 위스키', 'Jameson Black Barrel', '병', 2, 1),
+  ('아이리시 위스키', 'Bushmills Original', '병', 2, 1),
+  ('아이리시 위스키', 'Bushmills Black Bush', '병', 2, 1),
   ('꼬냑', 'Camus VSOP', '병', 2, 1),
   ('꼬냑', 'Remy Martin VSOP', '병', 2, 1),
   ('꼬냑', 'Remy Martin XO', '병', 2, 1),
