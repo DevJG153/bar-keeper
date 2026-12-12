@@ -6,6 +6,7 @@ export type ItemRow = {
   id: number
   category: string
   name: string
+  name_ko: string
   unit: string
   quantity: number
   min_quantity: number
@@ -18,6 +19,7 @@ export function rowToItem(row: ItemRow): Item {
     id: row.id,
     category: toCategory(row.category),
     name: row.name,
+    nameKo: row.name_ko ?? '',
     unit: toUnit(row.unit),
     quantity: Number(row.quantity),
     minQuantity: Number(row.min_quantity),
@@ -33,6 +35,7 @@ export function itemToRow(item: Partial<NewItem>): Partial<Omit<ItemRow, 'id'>> 
   const row: Partial<Omit<ItemRow, 'id'>> = {}
   if (item.category !== undefined) row.category = item.category
   if (item.name !== undefined) row.name = item.name
+  if (item.nameKo !== undefined) row.name_ko = item.nameKo
   if (item.unit !== undefined) row.unit = item.unit
   if (item.quantity !== undefined) row.quantity = item.quantity
   if (item.minQuantity !== undefined) row.min_quantity = item.minQuantity

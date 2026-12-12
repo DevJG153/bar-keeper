@@ -20,7 +20,8 @@ export type Category = (typeof CATEGORIES)[number]
 export type Item = {
   id: number
   category: Category // 분류
-  name: string // 품목 이름
+  name: string // 품목 이름 (영문)
+  nameKo: string // 한글 이름. 검색과 표시에 쓴다
   unit: Unit // 세는 단위
   quantity: number // 현재 수량
   minQuantity: number // 기준 수량. 현재 수량이 이 값 이하이면 발주가 필요하다
@@ -39,6 +40,28 @@ export function needsReorder(item: Item): boolean {
 export function filterByCategory(items: Item[], category: Category | '전체'): Item[] {
   if (category === '전체') return items
   return items.filter((item) => item.category === category)
+}
+
+/**
+ * 검색을 위해 글자를 같은 모양으로 맞춘다.
+ * 영문은 소문자로 바꾸고, 띄어쓰기와 따옴표·마침표·하이픈은 없앤다.
+ * 그래서 "잭 다니엘"과 "잭다니엘", "jack daniels"와 "Jack Daniel's"가 같은 것으로 취급된다.
+ */
+function normalize(text: string): string {
+  return text.toLowerCase().replace(/[\s'’.-]/g, '')
+}
+
+/**
+ * 영문 이름이나 한글 이름에 검색어가 들어 있는 품목만 돌려준다.
+ * 이름의 일부만 입력해도 찾는다. 검색어가 비어 있으면 전부 돌려준다.
+ */
+export function searchItems(items: Item[], query: string): Item[] {
+  const keyword = normalize(query)
+  if (keyword === '') return items
+
+  return items.filter(
+    (item) => normalize(item.name).includes(keyword) || normalize(item.nameKo).includes(keyword),
+  )
 }
 
 /** 발주가 필요한 품목만 골라 돌려준다 */

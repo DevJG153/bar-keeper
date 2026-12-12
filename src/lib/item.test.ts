@@ -5,6 +5,7 @@ import {
   itemsToReorder,
   needsReorder,
   parseQuantity,
+  searchItems,
   sortForDisplay,
 } from './item'
 import type { Category, Item } from './item'
@@ -15,10 +16,12 @@ const make = (
   quantity: number,
   minQuantity: number,
   category: Category = '칵테일용 주류',
+  nameKo = '',
 ): Item => ({
   id,
   category,
   name,
+  nameKo,
   unit: '병',
   quantity,
   minQuantity,
@@ -60,6 +63,40 @@ describe('filterByCategory', () => {
 
   it('전체를 고르면 전부 돌려준다', () => {
     expect(filterByCategory(items, '전체')).toHaveLength(3)
+  })
+})
+
+describe('searchItems', () => {
+  const items = [
+    make(1, 'Edradour 12 Cask Strength Batch 4', 2, 1, '싱글몰트 위스키', '에드라두어 12년 CS 배치 4'),
+    make(2, "Jack Daniel's", 2, 1, '아메리칸 위스키', '잭다니엘'),
+    make(3, 'Campari', 2, 1, '칵테일용 주류', '캄파리'),
+  ]
+  const ids = (query: string) => searchItems(items, query).map((item) => item.id)
+
+  it('한글 이름의 일부만 입력해도 찾는다', () => {
+    expect(ids('에드라')).toEqual([1])
+    expect(ids('캄파')).toEqual([3])
+  })
+
+  it('영문 이름은 대소문자를 가리지 않고 찾는다', () => {
+    expect(ids('edra')).toEqual([1])
+    expect(ids('CAMPARI')).toEqual([3])
+  })
+
+  it('띄어쓰기와 따옴표가 달라도 찾는다', () => {
+    expect(ids('잭 다니엘')).toEqual([2])
+    expect(ids('jack daniels')).toEqual([2])
+    expect(ids('에드라두어12년')).toEqual([1])
+  })
+
+  it('검색어가 비어 있으면 전부 돌려준다', () => {
+    expect(ids('')).toEqual([1, 2, 3])
+    expect(ids('   ')).toEqual([1, 2, 3])
+  })
+
+  it('맞는 품목이 없으면 빈 배열을 돌려준다', () => {
+    expect(ids('소주')).toEqual([])
   })
 })
 

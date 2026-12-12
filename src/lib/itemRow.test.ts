@@ -5,6 +5,7 @@ const row = {
   id: 3,
   category: '칵테일용 주류',
   name: 'Campari',
+  name_ko: '캄파리',
   unit: '병',
   quantity: 2,
   min_quantity: 1,
@@ -17,6 +18,7 @@ describe('rowToItem', () => {
       id: 3,
       category: '칵테일용 주류',
       name: 'Campari',
+      nameKo: '캄파리',
       unit: '병',
       quantity: 2,
       minQuantity: 1,
@@ -36,6 +38,7 @@ describe('rowToItem', () => {
 describe('itemToRow', () => {
   it('넘겨받은 항목만 데이터베이스 열 이름으로 옮긴다', () => {
     expect(itemToRow({ quantity: 4 })).toEqual({ quantity: 4 })
+    expect(itemToRow({ nameKo: '캄파리' })).toEqual({ name_ko: '캄파리' })
     expect(itemToRow({ minQuantity: 2, supplier: '거래처B', category: '꼬냑' })).toEqual({
       min_quantity: 2,
       supplier: '거래처B',

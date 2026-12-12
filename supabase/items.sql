@@ -7,7 +7,8 @@ create table items (
                  '싱글몰트 위스키', '블렌디드 위스키', '아메리칸 위스키',
                  '재패니즈 위스키', '아이리시 위스키',
                  '꼬냑', '데낄라', '맥주', '칵테일용 주류')),                  -- 분류
-  name         text not null,                                              -- 품목 이름
+  name         text not null,                                              -- 품목 이름 (영문)
+  name_ko      text not null default '',                                   -- 한글 이름 (검색·표시용)
   unit         text not null check (unit in ('병', '개', 'kg', '팩', '박스')), -- 세는 단위
   quantity     numeric(10, 1) not null default 0 check (quantity >= 0),     -- 현재 수량 (소수 첫째 자리까지)
   min_quantity numeric(10, 1) not null default 0 check (min_quantity >= 0), -- 기준 수량. 현재 수량이 이 값 이하이면 발주 필요
