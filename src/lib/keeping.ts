@@ -24,6 +24,31 @@ export function calcExpiryDate(keptOn: string): string {
   return formatDate(expiryYear, expiryMonth, expiryDay)
 }
 
+// 만료일까지 이 일수 이하로 남으면 "임박"으로 본다
+export const EXPIRING_SOON_DAYS = 7
+
+// 키핑 보틀의 상태는 이 세 가지 중 하나만 될 수 있다
+export type KeepingStatus = '정상' | '임박' | '만료'
+
+/**
+ * 만료일과 오늘 날짜를 받아 키핑 보틀의 상태를 돌려준다.
+ * 만료일 당일까지는 유효하고, 다음 날부터 '만료'다.
+ */
+export function getKeepingStatus(expiryDate: string, today: string): KeepingStatus {
+  const daysLeft = daysBetween(today, expiryDate)
+
+  if (daysLeft < 0) return '만료'
+  if (daysLeft <= EXPIRING_SOON_DAYS) return '임박'
+  return '정상'
+}
+
+/** from에서 to까지 며칠인지 돌려준다. to가 더 과거면 음수 */
+function daysBetween(from: string, to: string): number {
+  const MS_PER_DAY = 24 * 60 * 60 * 1000 // 하루를 밀리초로
+  // 'YYYY-MM-DD' 문자열은 Date.parse가 UTC 자정으로 해석하므로 시간대 영향을 받지 않는다
+  return Math.round((Date.parse(to) - Date.parse(from)) / MS_PER_DAY)
+}
+
 /** 해당 연·월의 마지막 날짜(28~31)를 돌려준다. month는 1~12 */
 function lastDayOfMonth(year: number, month: number): number {
   // Date는 월을 0부터 세므로 (year, month)는 "다음 달"을 뜻하고,
