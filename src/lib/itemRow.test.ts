@@ -36,10 +36,10 @@ describe('rowToItem', () => {
 describe('itemToRow', () => {
   it('넘겨받은 항목만 데이터베이스 열 이름으로 옮긴다', () => {
     expect(itemToRow({ quantity: 4 })).toEqual({ quantity: 4 })
-    expect(itemToRow({ minQuantity: 2, supplier: '거래처B', category: '위스키' })).toEqual({
+    expect(itemToRow({ minQuantity: 2, supplier: '거래처B', category: '꼬냑' })).toEqual({
       min_quantity: 2,
       supplier: '거래처B',
-      category: '위스키',
+      category: '꼬냑',
     })
   })
 })

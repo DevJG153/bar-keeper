@@ -49,12 +49,12 @@ describe('itemsToReorder', () => {
 describe('filterByCategory', () => {
   const items = [
     make(1, 'Campari', 5, 2, '칵테일용 주류'),
-    make(2, 'Test Single Malt', 3, 1, '위스키'),
+    make(2, 'Test Single Malt', 3, 1, '싱글몰트 위스키'),
     make(3, 'Midori', 1, 1, '칵테일용 주류'),
   ]
 
   it('고른 분류의 품목만 돌려준다', () => {
-    expect(filterByCategory(items, '위스키').map((item) => item.id)).toEqual([2])
+    expect(filterByCategory(items, '싱글몰트 위스키').map((item) => item.id)).toEqual([2])
     expect(filterByCategory(items, '칵테일용 주류').map((item) => item.id)).toEqual([1, 3])
   })
 
