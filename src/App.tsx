@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import KeepingForm from './components/KeepingForm'
-import type { NewKeeping } from './components/KeepingForm'
 import KeepingList from './components/KeepingList'
-import { sampleKeepings } from './data/sampleKeepings'
+import LoginForm from './components/LoginForm'
+import { useKeepings } from './hooks/useKeepings'
+import { useSession } from './hooks/useSession'
 import { isStored, searchByCustomer, todayString } from './lib/keeping'
-import type { ClosedReason, Keeping } from './lib/keeping'
+import { supabase } from './lib/supabase'
 
 // 화면에 보여줄 페이지
 type Page = '보관 중' | '지난 기록'
@@ -12,34 +13,13 @@ type Page = '보관 중' | '지난 기록'
 function App() {
   const today = todayString()
 
-  // 키핑 목록. 처음에는 샘플 데이터로 시작하고, 등록하면 여기에 추가된다
-  const [keepings, setKeepings] = useState<Keeping[]>(sampleKeepings)
+  const { session, checking } = useSession()
+  const isLoggedIn = session !== null
+  const { keepings, loading, error, add, setClosedAs } = useKeepings(isLoggedIn)
+
   const [page, setPage] = useState<Page>('보관 중')
   const [query, setQuery] = useState('')
-
-  function handleAdd(newKeeping: NewKeeping) {
-    // 가장 큰 id에 1을 더해 새 id를 만든다
-    const nextId = Math.max(0, ...keepings.map((keeping) => keeping.id)) + 1
-    const keeping: Keeping = { ...newKeeping, id: nextId, closedAs: null }
-
-    // 기존 배열을 고치지 않고, 새 항목을 더한 새 배열로 바꾼다
-    setKeepings([...keepings, keeping])
-  }
-
-  // id가 같은 병 하나만 closedAs를 바꾼 새 배열을 만든다
-  function setClosedAs(id: number, closedAs: ClosedReason | null) {
-    setKeepings(
-      keepings.map((keeping) => (keeping.id === id ? { ...keeping, closedAs } : keeping)),
-    )
-  }
-
-  function handleClose(id: number, reason: ClosedReason) {
-    setClosedAs(id, reason)
-  }
-
-  function handleRestore(id: number) {
-    setClosedAs(id, null)
-  }
+  const [showLogin, setShowLogin] = useState(false)
 
   // 보관 중인 병과 보관이 끝난 병을 나눈 뒤, 검색어로 한 번 더 거른다
   const stored = keepings.filter((keeping) => isStored(keeping))
@@ -49,13 +29,46 @@ function App() {
 
   const isSearching = query.trim() !== ''
 
+  if (checking) {
+    return (
+      <main>
+        <h1>Bar Keeper</h1>
+        <p className="notice">로그인 상태를 확인하는 중입니다...</p>
+      </main>
+    )
+  }
+
   return (
     <main>
       <h1>Bar Keeper</h1>
-      <p className="notice">
-        개발 중 · 손님 정보는 모두 테스트용 가짜 데이터입니다. 등록·처리한 내용은 아직 저장되지
-        않아 새로고침하면 사라집니다.
-      </p>
+
+      {isLoggedIn ? (
+        <p className="notice">
+          매장 계정으로 로그인했습니다. 등록·처리한 내용이 저장됩니다.{' '}
+          <button type="button" className="link-button" onClick={() => supabase?.auth.signOut()}>
+            로그아웃
+          </button>
+        </p>
+      ) : (
+        <>
+          <p className="notice">
+            체험 모드 · 손님 정보는 모두 테스트용 가짜 데이터이고, 등록·처리한 내용은 저장되지 않아
+            새로고침하면 사라집니다.{' '}
+            {supabase && (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => setShowLogin(!showLogin)}
+              >
+                {showLogin ? '로그인 닫기' : '매장 계정 로그인'}
+              </button>
+            )}
+          </p>
+          {showLogin && <LoginForm />}
+        </>
+      )}
+
+      {error && <p className="form-error">{error}</p>}
 
       <nav className="tabs">
         <button
@@ -84,11 +97,13 @@ function App() {
         />
       </label>
 
-      {page === '보관 중' && (
+      {loading && <p className="empty">목록을 불러오는 중입니다...</p>}
+
+      {!loading && page === '보관 중' && (
         <>
           <details className="form-toggle">
             <summary>키핑 등록</summary>
-            <KeepingForm today={today} onAdd={handleAdd} />
+            <KeepingForm today={today} onAdd={add} />
           </details>
 
           <h2>보관 중 {isSearching && `· 검색 결과 ${shownStored.length}병`}</h2>
@@ -96,12 +111,12 @@ function App() {
             keepings={shownStored}
             today={today}
             emptyMessage={isSearching ? '검색된 병이 없습니다.' : '보관 중인 병이 없습니다.'}
-            onClose={handleClose}
+            onClose={(id, reason) => setClosedAs(id, reason)}
           />
         </>
       )}
 
-      {page === '지난 기록' && (
+      {!loading && page === '지난 기록' && (
         <>
           <h2>지난 기록 {isSearching && `· 검색 결과 ${shownClosed.length}병`}</h2>
           <p className="notice">
@@ -111,7 +126,7 @@ function App() {
             keepings={shownClosed}
             today={today}
             emptyMessage={isSearching ? '검색된 기록이 없습니다.' : '지난 기록이 없습니다.'}
-            onRestore={handleRestore}
+            onRestore={(id) => setClosedAs(id, null)}
           />
         </>
       )}
