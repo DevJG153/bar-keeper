@@ -85,3 +85,18 @@ p {
   background: #fde8e8;
   color: #a32020;
 }
+
+/* 보관이 끝난 병 */
+.badge-소진,
+.badge-폐기 {
+  background: #eeeef0;
+  color: #55535c;
+}
+
+.empty {
+  font-size: 14px;
+  color: #6b6375;
+  padding: 12px;
+  border: 1px dashed #e5e4e7;
+  border-radius: 8px;
+}
