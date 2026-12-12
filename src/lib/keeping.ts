@@ -14,6 +14,9 @@ export type Keeping = {
   closedAs: ClosedReason | null // 보관이 끝난 사유. 아직 보관 중이면 null
 }
 
+// 등록 폼이 만들어 주는 값. id는 저장할 때 붙고, 새 병은 항상 보관 중이라 closedAs가 없다
+export type NewKeeping = Omit<Keeping, 'id' | 'closedAs'>
+
 // 보관이 끝난 사유: 손님이 다 마심(소진) 또는 기한이 지나 폐기
 export type ClosedReason = '소진' | '폐기'
 

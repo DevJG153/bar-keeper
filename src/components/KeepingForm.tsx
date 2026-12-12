@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { calcExpiryDate, isValidDateString } from '../lib/keeping'
-import type { Keeping } from '../lib/keeping'
-
-// 폼이 만들어 주는 값. id와 closedAs는 App이 붙인다
-export type NewKeeping = Omit<Keeping, 'id' | 'closedAs'>
+import type { NewKeeping } from '../lib/keeping'
 
 type Props = {
   today: string
