@@ -1,9 +1,10 @@
-import { UNITS } from './item'
-import type { Item, NewItem, Unit } from './item'
+import { CATEGORIES, UNITS } from './item'
+import type { Category, Item, NewItem, Unit } from './item'
 
 /** 데이터베이스 items 테이블의 한 행 */
 export type ItemRow = {
   id: number
+  category: string
   name: string
   unit: string
   quantity: number
@@ -15,6 +16,7 @@ export type ItemRow = {
 export function rowToItem(row: ItemRow): Item {
   return {
     id: row.id,
+    category: toCategory(row.category),
     name: row.name,
     unit: toUnit(row.unit),
     quantity: Number(row.quantity),
@@ -29,6 +31,7 @@ export function rowToItem(row: ItemRow): Item {
  */
 export function itemToRow(item: Partial<NewItem>): Partial<Omit<ItemRow, 'id'>> {
   const row: Partial<Omit<ItemRow, 'id'>> = {}
+  if (item.category !== undefined) row.category = item.category
   if (item.name !== undefined) row.name = item.name
   if (item.unit !== undefined) row.unit = item.unit
   if (item.quantity !== undefined) row.quantity = item.quantity
@@ -37,7 +40,11 @@ export function itemToRow(item: Partial<NewItem>): Partial<Omit<ItemRow, 'id'>> 
   return row
 }
 
-// 데이터베이스에서 온 문자열이 정해진 단위일 때만 받아들인다
+// 데이터베이스에서 온 문자열이 정해진 값일 때만 받아들인다
 function toUnit(value: string): Unit {
   return (UNITS as readonly string[]).includes(value) ? (value as Unit) : '개'
+}
+
+function toCategory(value: string): Category {
+  return (CATEGORIES as readonly string[]).includes(value) ? (value as Category) : '칵테일용 주류'
 }

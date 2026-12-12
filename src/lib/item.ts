@@ -2,9 +2,14 @@
 export const UNITS = ['병', '개', 'kg', '팩', '박스'] as const
 export type Unit = (typeof UNITS)[number]
 
+// 재고 분류. 매장에서 위스키와 칵테일용 주류를 나눠 관리했다
+export const CATEGORIES = ['위스키', '칵테일용 주류'] as const
+export type Category = (typeof CATEGORIES)[number]
+
 /** 재고 품목 하나 */
 export type Item = {
   id: number
+  category: Category // 분류
   name: string // 품목 이름
   unit: Unit // 세는 단위
   quantity: number // 현재 수량
@@ -18,6 +23,12 @@ export type NewItem = Omit<Item, 'id'>
 /** 현재 수량이 기준 수량 이하이면 발주가 필요하다 */
 export function needsReorder(item: Item): boolean {
   return item.quantity <= item.minQuantity
+}
+
+/** 고른 분류의 품목만 돌려준다. '전체'를 고르면 전부 돌려준다 */
+export function filterByCategory(items: Item[], category: Category | '전체'): Item[] {
+  if (category === '전체') return items
+  return items.filter((item) => item.category === category)
 }
 
 /** 발주가 필요한 품목만 골라 돌려준다 */
