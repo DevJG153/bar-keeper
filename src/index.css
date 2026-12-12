@@ -70,19 +70,48 @@ p {
 }
 
 .brand {
-  font: inherit;
   font-weight: 600;
-  color: var(--text);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
+.header-left,
 .header-right {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* 머리말의 페이지 이동 버튼 */
+.header-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-link {
+  font: inherit;
+  font-size: 15px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.nav-link-active {
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* 좁은 화면에서는 모드 글자를 숨기고 색 점만 남긴다 */
+@media (max-width: 480px) {
+  .mode-text {
+    display: none;
+  }
+
+  .site-header {
+    padding-left: 14px;
+  }
 }
 
 /* 현재 모드 표시. 앞에 색 점이 붙는다 */
@@ -209,6 +238,10 @@ p {
 
 .tab-closed::before {
   background: var(--blue);
+}
+
+.tab-reorder::before {
+  background: var(--red);
 }
 
 .tab-active {
@@ -386,7 +419,8 @@ p {
   color: var(--muted);
 }
 
-.form input {
+.form input,
+.form select {
   font: inherit;
   font-size: 16px;
   color: var(--text);
@@ -397,8 +431,38 @@ p {
   outline: none;
 }
 
-.form input:focus {
+.form input:focus,
+.form select:focus {
   border-color: var(--text);
+}
+
+/* ───── 재고 수량 조절: − 수량 + ───── */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.stepper-button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.stepper-value {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.stepper-value small {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .form-error {
