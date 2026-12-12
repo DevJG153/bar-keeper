@@ -1,14 +1,18 @@
 import { getKeepingStatus } from '../lib/keeping'
-import type { Keeping } from '../lib/keeping'
+import type { ClosedReason, Keeping } from '../lib/keeping'
 
 type Props = {
   keepings: Keeping[]
   today: string
   emptyMessage: string
+  // 보관 중 목록에서만 넘긴다: 소진·폐기 처리
+  onClose?: (id: number, reason: ClosedReason) => void
+  // 지난 기록 목록에서만 넘긴다: 잘못 처리한 병을 보관 중으로 되돌리기
+  onRestore?: (id: number) => void
 }
 
 /** 키핑 보틀 목록. 만료일이 빠른 병이 위에 오도록 보여준다. */
-function KeepingList({ keepings, today, emptyMessage }: Props) {
+function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Props) {
   if (keepings.length === 0) {
     return <p className="empty">{emptyMessage}</p>
   }
@@ -34,6 +38,25 @@ function KeepingList({ keepings, today, emptyMessage }: Props) {
             <div className="keeping-meta">
               {keeping.keptOn} ~ {keeping.expiresOn} · {keeping.staff}
             </div>
+
+            {onClose && (
+              <div className="keeping-actions">
+                <button type="button" onClick={() => onClose(keeping.id, '소진')}>
+                  소진 처리
+                </button>
+                <button type="button" onClick={() => onClose(keeping.id, '폐기')}>
+                  폐기 처리
+                </button>
+              </div>
+            )}
+
+            {onRestore && (
+              <div className="keeping-actions">
+                <button type="button" onClick={() => onRestore(keeping.id)}>
+                  {keeping.closedAs} 취소 (보관 중으로 되돌리기)
+                </button>
+              </div>
+            )}
           </li>
         )
       })}

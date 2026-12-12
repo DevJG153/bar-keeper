@@ -93,6 +93,74 @@ p {
   color: #55535c;
 }
 
+/* 페이지 전환 탭 */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.tab {
+  flex: 1;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #c9c8ce;
+  background: #ffffff;
+  color: #1f2028;
+  cursor: pointer;
+}
+
+.tab-active {
+  background: #1f2028;
+  border-color: #1f2028;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #55535c;
+  margin-bottom: 12px;
+}
+
+.search input {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #c9c8ce;
+}
+
+.form-toggle summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+/* 병마다 붙는 처리 버튼 */
+.keeping-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.keeping-actions button {
+  flex: 1;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #c9c8ce;
+  background: #ffffff;
+  color: #1f2028;
+  cursor: pointer;
+}
+
 .keeping-form {
   display: flex;
   flex-direction: column;
