@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { calcExpiryDate, getKeepingStatus, isStored } from './keeping'
+import { calcExpiryDate, getKeepingStatus, isStored, isValidDateString } from './keeping'
 import type { Keeping } from './keeping'
+
+describe('isValidDateString', () => {
+  it('YYYY-MM-DD 형식의 실제 날짜는 통과한다', () => {
+    expect(isValidDateString('2026-12-12')).toBe(true)
+    expect(isValidDateString('2028-02-29')).toBe(true) // 윤년
+  })
+
+  it('연도가 4자리가 아니면 거른다', () => {
+    expect(isValidDateString('202610-12-12')).toBe(false)
+    expect(isValidDateString('26-12-12')).toBe(false)
+  })
+
+  it('없는 날짜나 빈 값은 거른다', () => {
+    expect(isValidDateString('2027-02-29')).toBe(false) // 윤년이 아님
+    expect(isValidDateString('2026-13-01')).toBe(false)
+    expect(isValidDateString('')).toBe(false)
+  })
+})
 
 describe('isStored', () => {
   const base: Keeping = {

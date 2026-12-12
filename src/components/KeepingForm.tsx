@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { calcExpiryDate } from '../lib/keeping'
+import { calcExpiryDate, isValidDateString } from '../lib/keeping'
 import type { Keeping } from '../lib/keeping'
 
 // 폼이 만들어 주는 값. id와 closedAs는 App이 붙인다
@@ -26,14 +26,18 @@ function KeepingForm({ today, onAdd }: Props) {
   // 키핑일을 바꾸면 만료일을 2개월 뒤로 다시 계산한다
   function handleKeptOnChange(value: string) {
     setKeptOn(value)
-    if (value) setExpiresOn(calcExpiryDate(value))
+    if (isValidDateString(value)) setExpiresOn(calcExpiryDate(value))
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // 폼 제출 시 페이지가 새로고침되는 기본 동작을 막는다
 
-    if (!customerName.trim() || !liquor.trim() || !keptOn || !expiresOn) {
-      setError('손님 이름, 술 종류, 키핑일, 만료일은 꼭 입력해야 합니다.')
+    if (!customerName.trim() || !liquor.trim()) {
+      setError('손님 이름과 술 종류는 꼭 입력해야 합니다.')
+      return
+    }
+    if (!isValidDateString(keptOn) || !isValidDateString(expiresOn)) {
+      setError('키핑일과 만료일을 올바른 날짜로 입력해 주세요.')
       return
     }
     if (!/^\d{4}$/.test(phoneLast4)) {
@@ -84,11 +88,21 @@ function KeepingForm({ today, onAdd }: Props) {
       </label>
       <label>
         키핑일
-        <input type="date" value={keptOn} onChange={(e) => handleKeptOnChange(e.target.value)} />
+        <input
+          type="date"
+          max="9999-12-31"
+          value={keptOn}
+          onChange={(e) => handleKeptOnChange(e.target.value)}
+        />
       </label>
       <label>
         만료일 (자동 계산, 수정 가능)
-        <input type="date" value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} />
+        <input
+          type="date"
+          max="9999-12-31"
+          value={expiresOn}
+          onChange={(e) => setExpiresOn(e.target.value)}
+        />
       </label>
       <label>
         보관 담당자

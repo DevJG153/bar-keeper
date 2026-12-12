@@ -22,6 +22,18 @@ export function isStored(keeping: Keeping): boolean {
   return keeping.closedAs === null
 }
 
+/**
+ * 'YYYY-MM-DD' 형식이면서 실제로 있는 날짜인지 확인한다.
+ * 날짜 입력 칸은 연도에 5자리 이상(예: '202610-12-12')도 받을 수 있어서 저장 전에 걸러낸다.
+ */
+export function isValidDateString(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+
+  const [year, month, day] = value.split('-').map(Number)
+  if (month < 1 || month > 12) return false
+  return day >= 1 && day <= lastDayOfMonth(year, month)
+}
+
 /** 오늘 날짜를 'YYYY-MM-DD' 문자열로 돌려준다 (기기의 현지 시간 기준) */
 export function todayString(): string {
   const now = new Date()
