@@ -1,0 +1,25 @@
+-- ========== 재고 품목 테이블 ==========
+-- Supabase 대시보드의 SQL Editor에 붙여넣어 실행한다.
+
+create table items (
+  id           bigint generated always as identity primary key,
+  name         text not null,                                              -- 품목 이름
+  unit         text not null check (unit in ('병', '개', 'kg', '팩', '박스')), -- 세는 단위
+  quantity     numeric(10, 1) not null default 0 check (quantity >= 0),     -- 현재 수량 (소수 첫째 자리까지)
+  min_quantity numeric(10, 1) not null default 0 check (min_quantity >= 0), -- 기준 수량. 현재 수량이 이 값 이하이면 발주 필요
+  supplier     text not null default '',                                   -- 공급처
+  created_at   timestamptz not null default now()
+);
+
+-- 로그인한 사용자에게 조회·등록·수정 권한을 준다. 삭제 권한은 주지 않는다.
+grant select, insert, update on items to authenticated;
+
+-- 행 단위 보안(RLS): 로그인한 사용자만 통과한다.
+alter table items enable row level security;
+
+create policy "로그인한 사용자만 재고를 다룬다"
+  on items
+  for all
+  to authenticated
+  using (true)
+  with check (true);

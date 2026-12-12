@@ -1,5 +1,6 @@
--- 키핑 보틀 테이블
 -- Supabase 대시보드의 SQL Editor에 붙여넣어 실행한다.
+
+-- ========== 키핑 보틀 테이블 ==========
 
 create table keepings (
   id            bigint generated always as identity primary key, -- 자동으로 1, 2, 3... 번호가 붙는다
