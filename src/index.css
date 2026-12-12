@@ -93,6 +93,46 @@ p {
   color: #55535c;
 }
 
+.keeping-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid #e5e4e7;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.keeping-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #55535c;
+}
+
+/* 폰에서 누르기 쉽도록 입력 칸과 버튼을 크게 한다. 16px 미만이면 아이폰이 화면을 확대한다 */
+.keeping-form input,
+.keeping-form button {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #c9c8ce;
+}
+
+.keeping-form button {
+  background: #1f2028;
+  color: #ffffff;
+  border-color: #1f2028;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-error {
+  color: #a32020;
+  font-size: 14px;
+}
+
 .empty {
   font-size: 14px;
   color: #6b6375;
