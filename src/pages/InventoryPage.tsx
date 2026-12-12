@@ -23,13 +23,24 @@ function InventoryPage({ isLoggedIn }: Props) {
   const shown = onlyReorder ? itemsToReorder(inCategory) : inCategory
 
   const isSearching = query.trim() !== ''
+  const reorderCount = itemsToReorder(items).length
+
+  // 발주 필요 버튼: 켜면 검색어와 분류를 풀어서 발주가 필요한 품목을 전부 보여준다
+  function toggleOnlyReorder() {
+    if (!onlyReorder) {
+      setQuery('')
+      setCategory('전체')
+    }
+    setOnlyReorder(!onlyReorder)
+    window.scrollTo({ top: 0 })
+  }
 
   return (
     <>
       <section className="hero">
         <h1>재고</h1>
         <p className="hero-sub">
-          발주 필요 {itemsToReorder(items).length}개 · 전체 {items.length}개
+          발주 필요 {reorderCount}개 · 전체 {items.length}개
         </p>
         <p className="notice">
           {isLoggedIn
@@ -62,16 +73,11 @@ function InventoryPage({ isLoggedIn }: Props) {
             </button>
           ))}
         </nav>
-
-        <button
-          type="button"
-          className={onlyReorder ? 'tab tab-reorder tab-active' : 'tab tab-reorder'}
-          aria-pressed={onlyReorder}
-          onClick={() => setOnlyReorder(!onlyReorder)}
-        >
-          발주 필요만 {itemsToReorder(inCategory).length}
-        </button>
       </div>
+
+      {onlyReorder && (
+        <p className="notice notice-left">발주가 필요한 품목만 보고 있습니다.</p>
+      )}
 
       {loading && <p className="empty">재고를 불러오는 중입니다...</p>}
 
@@ -96,6 +102,20 @@ function InventoryPage({ isLoggedIn }: Props) {
           />
         </>
       )}
+
+      {/*
+        화면 아래쪽에 떠 있는 버튼. 휴대폰을 한 손으로 쥐었을 때 엄지가 닿는 자리(Thumb Zone)에 둔다.
+        목록 맨 아래 카드가 버튼에 가려지지 않도록 빈 공간(fab-spacer)을 둔다.
+      */}
+      <div className="fab-spacer" />
+      <button
+        type="button"
+        className={onlyReorder ? 'fab fab-active' : 'fab'}
+        aria-pressed={onlyReorder}
+        onClick={toggleOnlyReorder}
+      >
+        {onlyReorder ? '전체 품목 보기' : `발주 필요 ${reorderCount}`}
+      </button>
     </>
   )
 }
