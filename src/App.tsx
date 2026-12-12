@@ -1,14 +1,15 @@
 import { useState } from 'react'
+import Header from './components/Header'
 import KeepingForm from './components/KeepingForm'
 import KeepingList from './components/KeepingList'
-import LoginForm from './components/LoginForm'
+import LoginPage from './components/LoginPage'
 import { useKeepings } from './hooks/useKeepings'
 import { useSession } from './hooks/useSession'
 import { isStored, searchByCustomer, todayString } from './lib/keeping'
 import { supabase } from './lib/supabase'
 
-// 화면에 보여줄 페이지
-type Page = '보관 중' | '지난 기록'
+// 목록 화면 안의 탭
+type Tab = '보관 중' | '지난 기록'
 
 function App() {
   const today = todayString()
@@ -17,9 +18,17 @@ function App() {
   const isLoggedIn = session !== null
   const { keepings, loading, error, add, setClosedAs } = useKeepings(isLoggedIn)
 
-  const [page, setPage] = useState<Page>('보관 중')
+  const [tab, setTab] = useState<Tab>('보관 중')
   const [query, setQuery] = useState('')
-  const [showLogin, setShowLogin] = useState(false)
+  const [wantsLogin, setWantsLogin] = useState(false)
+
+  // 로그인 버튼을 눌렀고 아직 로그인하지 않았을 때만 로그인 페이지를 보여준다
+  const showLoginPage = wantsLogin && !isLoggedIn
+
+  function handleLogout() {
+    setWantsLogin(false)
+    supabase?.auth.signOut()
+  }
 
   // 보관 중인 병과 보관이 끝난 병을 나눈 뒤, 검색어로 한 번 더 거른다
   const stored = keepings.filter((keeping) => isStored(keeping))
@@ -29,108 +38,103 @@ function App() {
 
   const isSearching = query.trim() !== ''
 
-  if (checking) {
-    return (
-      <main>
-        <h1>Bar Keeper</h1>
-        <p className="notice">로그인 상태를 확인하는 중입니다...</p>
-      </main>
-    )
-  }
-
   return (
-    <main>
-      <h1>Bar Keeper</h1>
+    <>
+      <Header
+        isLoggedIn={isLoggedIn}
+        canLogin={supabase !== null && !checking}
+        onLoginClick={() => setWantsLogin(true)}
+        onLogoutClick={handleLogout}
+        onHomeClick={() => setWantsLogin(false)}
+      />
 
-      {isLoggedIn ? (
-        <p className="notice">
-          매장 계정으로 로그인했습니다. 등록·처리한 내용이 저장됩니다.{' '}
-          <button type="button" className="link-button" onClick={() => supabase?.auth.signOut()}>
-            로그아웃
-          </button>
-        </p>
-      ) : (
-        <>
-          <p className="notice">
-            체험 모드 · 손님 정보는 모두 테스트용 가짜 데이터이고, 등록·처리한 내용은 저장되지 않아
-            새로고침하면 사라집니다.{' '}
-            {supabase && (
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => setShowLogin(!showLogin)}
-              >
-                {showLogin ? '로그인 닫기' : '매장 계정 로그인'}
-              </button>
+      <main>
+        {checking && <p className="empty">로그인 상태를 확인하는 중입니다...</p>}
+
+        {!checking && showLoginPage && <LoginPage onBack={() => setWantsLogin(false)} />}
+
+        {!checking && !showLoginPage && (
+          <>
+            <section className="hero">
+              <h1>키핑 보틀</h1>
+              <p className="hero-sub">
+                보관 중 {stored.length}병 · 지난 기록 {closed.length}병
+              </p>
+              <p className="notice">
+                {isLoggedIn
+                  ? '등록·처리한 내용이 저장됩니다.'
+                  : '체험 모드입니다. 손님 정보는 모두 테스트용 가짜 데이터이고, 등록·처리한 내용은 새로고침하면 사라집니다.'}
+              </p>
+            </section>
+
+            {error && <p className="form-error">{error}</p>}
+
+            <div className="toolbar">
+              <nav className="tabs">
+                <button
+                  type="button"
+                  className={tab === '보관 중' ? 'tab tab-stored tab-active' : 'tab tab-stored'}
+                  onClick={() => setTab('보관 중')}
+                >
+                  보관 중 {stored.length}
+                </button>
+                <button
+                  type="button"
+                  className={tab === '지난 기록' ? 'tab tab-closed tab-active' : 'tab tab-closed'}
+                  onClick={() => setTab('지난 기록')}
+                >
+                  지난 기록 {closed.length}
+                </button>
+              </nav>
+
+              <input
+                className="search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="손님 이름 검색"
+                aria-label="손님 이름 검색"
+              />
+            </div>
+
+            {loading && <p className="empty">목록을 불러오는 중입니다...</p>}
+
+            {!loading && tab === '보관 중' && (
+              <>
+                <details className="form-toggle">
+                  <summary className="btn btn-primary">+ 키핑 등록</summary>
+                  <KeepingForm today={today} onAdd={add} />
+                </details>
+
+                {isSearching && <p className="result-count">검색 결과 {shownStored.length}병</p>}
+                <KeepingList
+                  keepings={shownStored}
+                  today={today}
+                  emptyMessage={isSearching ? '검색된 병이 없습니다.' : '보관 중인 병이 없습니다.'}
+                  onClose={(id, reason) => setClosedAs(id, reason)}
+                />
+              </>
             )}
-          </p>
-          {showLogin && <LoginForm />}
-        </>
-      )}
 
-      {error && <p className="form-error">{error}</p>}
-
-      <nav className="tabs">
-        <button
-          type="button"
-          className={page === '보관 중' ? 'tab tab-active' : 'tab'}
-          onClick={() => setPage('보관 중')}
-        >
-          보관 중 ({stored.length})
-        </button>
-        <button
-          type="button"
-          className={page === '지난 기록' ? 'tab tab-active' : 'tab'}
-          onClick={() => setPage('지난 기록')}
-        >
-          지난 기록 ({closed.length})
-        </button>
-      </nav>
-
-      <label className="search">
-        손님 이름 검색
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="예: 김테스트"
-        />
-      </label>
-
-      {loading && <p className="empty">목록을 불러오는 중입니다...</p>}
-
-      {!loading && page === '보관 중' && (
-        <>
-          <details className="form-toggle">
-            <summary>키핑 등록</summary>
-            <KeepingForm today={today} onAdd={add} />
-          </details>
-
-          <h2>보관 중 {isSearching && `· 검색 결과 ${shownStored.length}병`}</h2>
-          <KeepingList
-            keepings={shownStored}
-            today={today}
-            emptyMessage={isSearching ? '검색된 병이 없습니다.' : '보관 중인 병이 없습니다.'}
-            onClose={(id, reason) => setClosedAs(id, reason)}
-          />
-        </>
-      )}
-
-      {!loading && page === '지난 기록' && (
-        <>
-          <h2>지난 기록 {isSearching && `· 검색 결과 ${shownClosed.length}병`}</h2>
-          <p className="notice">
-            소진·폐기 처리한 병입니다. 잘못 처리했다면 취소 버튼으로 보관 중으로 되돌릴 수 있습니다.
-          </p>
-          <KeepingList
-            keepings={shownClosed}
-            today={today}
-            emptyMessage={isSearching ? '검색된 기록이 없습니다.' : '지난 기록이 없습니다.'}
-            onRestore={(id) => setClosedAs(id, null)}
-          />
-        </>
-      )}
-    </main>
+            {!loading && tab === '지난 기록' && (
+              <>
+                <p className="notice notice-left">
+                  소진·폐기 처리한 병입니다. 잘못 처리했다면 취소 버튼으로 보관 중으로 되돌릴 수
+                  있습니다.
+                </p>
+                {isSearching && <p className="result-count">검색 결과 {shownClosed.length}병</p>}
+                <KeepingList
+                  keepings={shownClosed}
+                  today={today}
+                  emptyMessage={isSearching ? '검색된 기록이 없습니다.' : '지난 기록이 없습니다.'}
+                  onRestore={(id) => setClosedAs(id, null)}
+                />
+              </>
+            )}
+          </>
+        )}
+      </main>
+    </>
   )
 }
 
