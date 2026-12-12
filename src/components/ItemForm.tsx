@@ -15,6 +15,7 @@ type Props = {
 function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
   const [category, setCategory] = useState<Category>(initial?.category ?? '칵테일용 주류')
   const [name, setName] = useState(initial?.name ?? '')
+  const [nameKo, setNameKo] = useState(initial?.nameKo ?? '')
   const [unit, setUnit] = useState<Unit>(initial?.unit ?? '병')
   // 숫자 입력 칸도 입력 중에는 문자열로 기억하고, 제출할 때 숫자로 바꾼다
   const [quantity, setQuantity] = useState(String(initial?.quantity ?? ''))
@@ -40,6 +41,7 @@ function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
     onSubmit({
       category,
       name: name.trim(),
+      nameKo: nameKo.trim(),
       unit,
       quantity: parsedQuantity,
       minQuantity: parsedMin,
@@ -49,6 +51,7 @@ function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
     // 새로 등록하는 폼이면 다음 입력을 위해 비운다 (단위와 공급처는 그대로 둔다)
     if (!initial) {
       setName('')
+      setNameKo('')
       setQuantity('')
       setMinQuantity('')
     }
@@ -70,6 +73,10 @@ function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
       <label>
         품목 이름
         <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label>
+        한글 이름 (검색용, 선택)
+        <input value={nameKo} onChange={(e) => setNameKo(e.target.value)} />
       </label>
       <label>
         단위

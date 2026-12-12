@@ -50,6 +50,7 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
             </div>
 
             <strong className="keeping-liquor">{item.name}</strong>
+            {item.nameKo && <span className="item-name-ko">{item.nameKo}</span>}
 
             <div className="stepper">
               <button

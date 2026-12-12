@@ -265,6 +265,15 @@ p {
   outline: none;
 }
 
+/* 한 줄을 다 쓰는 검색 칸 (재고 페이지) */
+.search-wide {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-bottom: 16px;
+}
+
 .search:focus {
   border-color: var(--text);
   background: var(--bg);
@@ -435,6 +444,14 @@ p {
 .form input:focus,
 .form select:focus {
   border-color: var(--text);
+}
+
+/* 재고 카드에서 영문 이름 아래에 보이는 한글 이름 */
+.item-name-ko {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 /* ───── 재고 수량 조절: − 수량 + ───── */
