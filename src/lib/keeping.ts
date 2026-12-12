@@ -23,6 +23,17 @@ export function isStored(keeping: Keeping): boolean {
 }
 
 /**
+ * 손님 이름에 검색어가 들어 있는 병만 골라 돌려준다.
+ * 검색어가 비어 있으면 전부 돌려준다. 앞뒤 공백과 영문 대소문자는 무시한다.
+ */
+export function searchByCustomer(keepings: Keeping[], query: string): Keeping[] {
+  const keyword = query.trim().toLowerCase()
+  if (keyword === '') return keepings
+
+  return keepings.filter((keeping) => keeping.customerName.toLowerCase().includes(keyword))
+}
+
+/**
  * 'YYYY-MM-DD' 형식이면서 실제로 있는 날짜인지 확인한다.
  * 날짜 입력 칸은 연도에 5자리 이상(예: '202610-12-12')도 받을 수 있어서 저장 전에 걸러낸다.
  */

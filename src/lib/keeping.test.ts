@@ -1,6 +1,46 @@
 import { describe, expect, it } from 'vitest'
-import { calcExpiryDate, getKeepingStatus, isStored, isValidDateString } from './keeping'
+import {
+  calcExpiryDate,
+  getKeepingStatus,
+  isStored,
+  isValidDateString,
+  searchByCustomer,
+} from './keeping'
 import type { Keeping } from './keeping'
+
+describe('searchByCustomer', () => {
+  const make = (id: number, customerName: string): Keeping => ({
+    id,
+    customerName,
+    phoneLast4: '0000',
+    liquor: '테스트 위스키',
+    keptOn: '2026-01-01',
+    expiresOn: '2026-03-01',
+    staff: '담당자A',
+    location: 'A-1',
+    closedAs: null,
+  })
+  const keepings = [make(1, '김테스트'), make(2, '이테스트'), make(3, '김가짜'), make(4, 'Tester Kim')]
+
+  it('이름에 검색어가 들어 있는 병만 돌려준다', () => {
+    expect(searchByCustomer(keepings, '김').map((k) => k.id)).toEqual([1, 3])
+    expect(searchByCustomer(keepings, '테스트').map((k) => k.id)).toEqual([1, 2])
+  })
+
+  it('검색어가 비어 있거나 공백뿐이면 전부 돌려준다', () => {
+    expect(searchByCustomer(keepings, '')).toHaveLength(4)
+    expect(searchByCustomer(keepings, '   ')).toHaveLength(4)
+  })
+
+  it('앞뒤 공백과 영문 대소문자를 무시한다', () => {
+    expect(searchByCustomer(keepings, ' 이테스트 ').map((k) => k.id)).toEqual([2])
+    expect(searchByCustomer(keepings, 'kim').map((k) => k.id)).toEqual([4])
+  })
+
+  it('맞는 병이 없으면 빈 배열을 돌려준다', () => {
+    expect(searchByCustomer(keepings, '박')).toEqual([])
+  })
+})
 
 describe('isValidDateString', () => {
   it('YYYY-MM-DD 형식의 실제 날짜는 통과한다', () => {
