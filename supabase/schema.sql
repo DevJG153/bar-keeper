@@ -18,6 +18,11 @@ create table keepings (
 create index keepings_customer_name_idx on keepings (customer_name);
 create index keepings_expires_on_idx on keepings (expires_on);
 
+-- 로그인한 사용자 역할(authenticated)에게 조회·등록·수정 권한을 준다.
+-- 삭제(delete) 권한은 주지 않는다. 앱은 기록을 지우지 않고 closed_as 값만 바꾸기 때문이다.
+-- 로그인하지 않은 역할(anon)에게는 아무 권한도 주지 않는다.
+grant select, insert, update on keepings to authenticated;
+
 -- 행 단위 보안(RLS)을 켠다. 켜면 아래에서 허용한 경우 말고는 아무도 읽거나 쓸 수 없다.
 alter table keepings enable row level security;
 
