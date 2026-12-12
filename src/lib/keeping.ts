@@ -8,9 +8,18 @@ export type Keeping = {
   phoneLast4: string // 전화번호 뒷 4자리 (동명이인 구분용)
   liquor: string // 술 종류
   keptOn: string // 키핑한 날짜 'YYYY-MM-DD'
-  expiresOn: string // 만료일 'YYYY-MM-DD'
+  expiresOn: string // 만료일 'YYYY-MM-DD'. 기본은 키핑일 + 2개월이지만 매장 사정으로 다르게 정할 수 있다
   staff: string // 보관 담당자
   location: string // 보관 위치
+  closedAs: ClosedReason | null // 보관이 끝난 사유. 아직 보관 중이면 null
+}
+
+// 보관이 끝난 사유: 손님이 다 마심(소진) 또는 기한이 지나 폐기
+export type ClosedReason = '소진' | '폐기'
+
+/** 아직 매장에 보관 중인 병인지 알려준다 */
+export function isStored(keeping: Keeping): boolean {
+  return keeping.closedAs === null
 }
 
 /** 오늘 날짜를 'YYYY-MM-DD' 문자열로 돌려준다 (기기의 현지 시간 기준) */

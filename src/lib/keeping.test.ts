@@ -1,5 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import { calcExpiryDate, getKeepingStatus } from './keeping'
+import { calcExpiryDate, getKeepingStatus, isStored } from './keeping'
+import type { Keeping } from './keeping'
+
+describe('isStored', () => {
+  const base: Keeping = {
+    id: 1,
+    customerName: '김테스트',
+    phoneLast4: '0001',
+    liquor: '테스트 위스키',
+    keptOn: '2026-01-01',
+    expiresOn: '2026-03-01',
+    staff: '담당자A',
+    location: 'A-1',
+    closedAs: null,
+  }
+
+  it('종료 사유가 없으면 보관 중이다', () => {
+    expect(isStored(base)).toBe(true)
+  })
+
+  it('손님이 다 마셨거나 폐기한 병은 보관 중이 아니다', () => {
+    expect(isStored({ ...base, closedAs: '소진' })).toBe(false)
+    expect(isStored({ ...base, closedAs: '폐기' })).toBe(false)
+  })
+})
 
 describe('getKeepingStatus', () => {
   // 만료일이 2027-02-12인 병을 기준으로 "오늘"만 바꿔 가며 확인한다
