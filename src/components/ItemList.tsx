@@ -46,7 +46,7 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
               <span className={reorder ? 'badge badge-만료' : 'badge badge-정상'}>
                 {reorder ? '발주 필요' : '충분'}
               </span>
-              <span className="keeping-location">{item.supplier}</span>
+              <span className="keeping-location">{item.category}</span>
             </div>
 
             <strong className="keeping-liquor">{item.name}</strong>
@@ -81,6 +81,10 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
                   {item.minQuantity}
                   {item.unit} 이하이면 발주
                 </dd>
+              </div>
+              <div>
+                <dt>공급처</dt>
+                <dd>{item.supplier || '-'}</dd>
               </div>
             </dl>
 

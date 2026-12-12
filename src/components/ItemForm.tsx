@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { UNITS, parseQuantity } from '../lib/item'
-import type { NewItem, Unit } from '../lib/item'
+import { CATEGORIES, UNITS, parseQuantity } from '../lib/item'
+import type { Category, NewItem, Unit } from '../lib/item'
 
 type Props = {
   // 수정할 때는 기존 값을 넘긴다. 새로 등록할 때는 넘기지 않는다
@@ -13,6 +13,7 @@ type Props = {
 
 /** 재고 품목 등록·수정 폼. 같은 폼을 두 용도로 쓴다 */
 function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
+  const [category, setCategory] = useState<Category>(initial?.category ?? '칵테일용 주류')
   const [name, setName] = useState(initial?.name ?? '')
   const [unit, setUnit] = useState<Unit>(initial?.unit ?? '병')
   // 숫자 입력 칸도 입력 중에는 문자열로 기억하고, 제출할 때 숫자로 바꾼다
@@ -37,6 +38,7 @@ function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
     }
 
     onSubmit({
+      category,
       name: name.trim(),
       unit,
       quantity: parsedQuantity,
@@ -55,6 +57,16 @@ function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
 
   return (
     <form className="form" onSubmit={handleSubmit}>
+      <label>
+        분류
+        <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+          {CATEGORIES.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      </label>
       <label>
         품목 이름
         <input value={name} onChange={(e) => setName(e.target.value)} />
