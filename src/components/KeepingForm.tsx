@@ -65,7 +65,7 @@ function KeepingForm({ today, onAdd }: Props) {
   }
 
   return (
-    <form className="keeping-form" onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       <label>
         손님 이름
         <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
@@ -112,7 +112,7 @@ function KeepingForm({ today, onAdd }: Props) {
 
       {error && <p className="form-error">{error}</p>}
 
-      <button type="submit">키핑 등록</button>
+      <button type="submit" className="btn btn-primary btn-large">키핑 등록</button>
     </form>
   )
 }

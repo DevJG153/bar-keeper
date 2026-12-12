@@ -11,7 +11,7 @@ type Props = {
   onRestore?: (id: number) => void
 }
 
-/** 키핑 보틀 목록. 만료일이 빠른 병이 위에 오도록 보여준다. */
+/** 키핑 보틀 목록. 만료일이 빠른 병이 앞에 오도록 보여준다. */
 function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Props) {
   if (keepings.length === 0) {
     return <p className="empty">{emptyMessage}</p>
@@ -29,22 +29,36 @@ function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Prop
         return (
           <li key={keeping.id} className="keeping-item">
             <div className="keeping-head">
-              <strong>{keeping.liquor}</strong>
               <span className={`badge badge-${label}`}>{label}</span>
+              <span className="keeping-location">{keeping.location}</span>
             </div>
-            <div className="keeping-meta">
-              {keeping.customerName} ({keeping.phoneLast4}) · 위치 {keeping.location}
+
+            <strong className="keeping-liquor">{keeping.liquor}</strong>
+            <div className="keeping-customer">
+              {keeping.customerName} · {keeping.phoneLast4}
             </div>
-            <div className="keeping-meta">
-              {keeping.keptOn} ~ {keeping.expiresOn} · {keeping.staff}
-            </div>
+
+            <dl className="keeping-meta">
+              <div>
+                <dt>키핑</dt>
+                <dd>{keeping.keptOn}</dd>
+              </div>
+              <div>
+                <dt>만료</dt>
+                <dd>{keeping.expiresOn}</dd>
+              </div>
+              <div>
+                <dt>담당</dt>
+                <dd>{keeping.staff || '-'}</dd>
+              </div>
+            </dl>
 
             {onClose && (
               <div className="keeping-actions">
-                <button type="button" onClick={() => onClose(keeping.id, '소진')}>
+                <button type="button" className="btn" onClick={() => onClose(keeping.id, '소진')}>
                   소진 처리
                 </button>
-                <button type="button" onClick={() => onClose(keeping.id, '폐기')}>
+                <button type="button" className="btn" onClick={() => onClose(keeping.id, '폐기')}>
                   폐기 처리
                 </button>
               </div>
@@ -52,8 +66,8 @@ function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Prop
 
             {onRestore && (
               <div className="keeping-actions">
-                <button type="button" onClick={() => onRestore(keeping.id)}>
-                  {keeping.closedAs} 취소 (보관 중으로 되돌리기)
+                <button type="button" className="btn" onClick={() => onRestore(keeping.id)}>
+                  {keeping.closedAs} 취소
                 </button>
               </div>
             )}
