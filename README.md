@@ -1,32 +1,68 @@
-# React + TypeScript + Vite
+# Bar Keeper
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+바(Bar) 매장의 **보틀 키핑 기한**과 **재고·발주**를 관리하는 모바일 웹 앱입니다.
 
-Currently, two official plugins are available:
+바텐더로 일하면서 직접 겪은 불편을 해결하기 위해 만들고 있습니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> 현재 개발 중인 프로젝트입니다. 진행 상황은 아래 체크리스트에서 확인할 수 있습니다.
 
-## React Compiler
+## 해결하려는 문제
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 보틀 키핑
 
-## Expanding the Oxlint configuration
+기존에는 병에 손님 이름과 날짜를 적은 스티커를 붙이고, 노트에 수기로 기록했습니다.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- 기한(2개월)이 지난 병을 찾으려면 병을 하나씩 확인해야 했습니다.
+- 손님이 다시 방문했을 때 병을 찾는 데 시간이 걸렸습니다.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### 재고·발주
+
+기존에는 재고를 눈으로 세고, 카카오톡·전화·문자로 공급업체에 주문했습니다.
+
+- 재고 부족을 품절 직전에야 알게 되는 경우가 있었습니다.
+- 발주 내역을 적은 서류가 없어지는 경우가 있었습니다.
+
+## 해결 방식
+
+| 문제 | 기능 |
+|---|---|
+| 기한 지난 병을 찾기 어려움 | 키핑일을 입력하면 만료일을 자동 계산하고, 만료 임박·만료 목록을 따로 보여줌 |
+| 손님 방문 시 병을 찾기 어려움 | 손님 이름으로 검색하고, 보관 위치를 함께 표시 |
+| 재고 부족을 늦게 알게 됨 | 품목별 기준 수량을 정하고, 그 이하이면 "발주 필요"로 표시 |
+| 발주 내역이 남지 않음 | 발주서를 앱에서 작성해 내역으로 저장하고, 메신저에 붙여넣을 텍스트로 복사 |
+
+## 진행 상황
+
+- [x] 프로젝트 생성
+- [ ] 배포
+- [ ] 키핑 만료일 계산 로직과 테스트
+- [ ] 키핑 보틀 등록
+- [ ] 손님 이름 검색, 만료 임박·만료 필터
+- [ ] 재고 품목 등록·수정, 발주 필요 표시
+- [ ] 발주서 작성, 텍스트 복사, 내역 저장
+- [ ] 홈 요약 화면
+
+## 기술 스택
+
+| 구분 | 사용 기술 |
+|---|---|
+| 언어 | TypeScript |
+| 화면 | React, Vite |
+| 데이터·로그인 | Supabase (PostgreSQL) — 예정 |
+| 테스트 | Vitest — 예정 |
+| 배포 | Vercel — 예정 |
+
+## 설계 원칙
+
+- **개인정보 최소 수집**: 손님 전화번호는 동명이인 구분에 필요한 뒷 4자리만 저장합니다.
+- **테스트 데이터**: 저장소와 화면에 나오는 손님 정보는 모두 가짜 데이터입니다.
+- **기존 업무 흐름 유지**: 주문은 지금처럼 메신저로 보내되, 앱은 발주서 작성과 기록을 맡습니다.
+
+## 실행 방법
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+브라우저에서 `http://localhost:5173`을 엽니다.
