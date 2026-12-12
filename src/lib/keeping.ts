@@ -1,6 +1,24 @@
 // 매장 규칙: 키핑 기한은 2개월
 export const KEEPING_MONTHS = 2
 
+/** 키핑 보틀 한 병의 기록 */
+export type Keeping = {
+  id: number
+  customerName: string // 손님 이름
+  phoneLast4: string // 전화번호 뒷 4자리 (동명이인 구분용)
+  liquor: string // 술 종류
+  keptOn: string // 키핑한 날짜 'YYYY-MM-DD'
+  expiresOn: string // 만료일 'YYYY-MM-DD'
+  staff: string // 보관 담당자
+  location: string // 보관 위치
+}
+
+/** 오늘 날짜를 'YYYY-MM-DD' 문자열로 돌려준다 (기기의 현지 시간 기준) */
+export function todayString(): string {
+  const now = new Date()
+  return formatDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
+}
+
 /**
  * 키핑한 날짜를 받아 만료일을 돌려준다.
  * 날짜는 'YYYY-MM-DD' 형식의 문자열로 주고받는다. 예: '2026-12-12'
