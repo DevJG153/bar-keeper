@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 import { sampleItems } from '../data/sampleItems'
 import type { Item, NewItem } from '../lib/item'
-import { deleteAllItems, fetchItems, insertItem, updateItem } from '../lib/itemRepository'
+import {
+  countDeletedItems,
+  fetchItems,
+  insertItem,
+  restoreDeletedItems,
+  softDeleteAllItems,
+  updateItem,
+} from '../lib/itemRepository'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -11,17 +18,26 @@ import { supabase } from '../lib/supabase'
 export function useItems(isLoggedIn: boolean) {
   const client = isLoggedIn ? supabase : null
 
+  // 체험 모드: 보이는 품목과, 지워서 따로 보관 중인 품목
   const [demoItems, setDemoItems] = useState<Item[]>(sampleItems)
+  const [demoDeleted, setDemoDeleted] = useState<Item[]>([])
+
+  // 로그인 모드: 보이는 품목(null이면 불러오는 중)과, 지운 품목의 개수
   const [dbItems, setDbItems] = useState<Item[] | null>(null)
+  const [dbDeletedCount, setDbDeletedCount] = useState(0)
+
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!client) return
 
     let cancelled = false
-    fetchItems(client)
-      .then((loaded) => {
-        if (!cancelled) setDbItems(loaded)
+    // 두 요청을 동시에 보내고, 둘 다 끝나면 한 번에 반영한다
+    Promise.all([fetchItems(client), countDeletedItems(client)])
+      .then(([loaded, deletedCount]) => {
+        if (cancelled) return
+        setDbItems(loaded)
+        setDbDeletedCount(deletedCount)
       })
       .catch((cause: Error) => {
         if (!cancelled) setError(`재고를 불러오지 못했습니다: ${cause.message}`)
@@ -30,14 +46,16 @@ export function useItems(isLoggedIn: boolean) {
     return () => {
       cancelled = true
       setDbItems(null)
+      setDbDeletedCount(0)
       setError('')
     }
   }, [client])
 
   async function add(newItem: NewItem) {
     if (!client) {
-      const nextId = Math.max(0, ...demoItems.map((item) => item.id)) + 1
-      setDemoItems([...demoItems, { ...newItem, id: nextId }])
+      // 지운 품목과도 id가 겹치지 않게 한다 (복구했을 때 같은 id가 둘이 되면 안 된다)
+      const usedIds = [...demoItems, ...demoDeleted].map((item) => item.id)
+      setDemoItems([...demoItems, { ...newItem, id: Math.max(0, ...usedIds) + 1 }])
       return
     }
 
@@ -66,28 +84,51 @@ export function useItems(isLoggedIn: boolean) {
     }
   }
 
-  // 모든 품목을 지운다. 화면에서 확인을 받은 뒤에만 불러야 한다
+  // 보이는 품목을 전부 지운다. 실제로 없애지 않고 따로 보관해 두므로 restore로 되돌릴 수 있다
   async function clear() {
     if (!client) {
+      setDemoDeleted([...demoDeleted, ...demoItems])
       setDemoItems([])
       return
     }
 
     try {
-      await deleteAllItems(client)
+      const deletedNow = await softDeleteAllItems(client)
       setDbItems([])
+      setDbDeletedCount((current) => current + deletedNow)
       setError('')
     } catch (cause) {
       setError(`지우지 못했습니다: ${(cause as Error).message}`)
     }
   }
 
+  // 지운 품목을 전부 되살린다
+  async function restore() {
+    if (!client) {
+      setDemoItems([...demoItems, ...demoDeleted])
+      setDemoDeleted([])
+      return
+    }
+
+    try {
+      const restored = await restoreDeletedItems(client)
+      setDbItems((current) => [...(current ?? []), ...restored])
+      setDbDeletedCount(0)
+      setError('')
+    } catch (cause) {
+      setError(`복구하지 못했습니다: ${(cause as Error).message}`)
+    }
+  }
+
   return {
-    clear,
     items: client ? (dbItems ?? []) : demoItems,
+    // 복구할 수 있는 품목 수
+    deletedCount: client ? dbDeletedCount : demoDeleted.length,
     loading: client !== null && dbItems === null && error === '',
     error,
     add,
     update,
+    clear,
+    restore,
   }
 }

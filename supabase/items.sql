@@ -13,12 +13,13 @@ create table items (
   quantity     numeric(10, 1) not null default 0 check (quantity >= 0),     -- 현재 수량 (소수 첫째 자리까지)
   min_quantity numeric(10, 1) not null default 0 check (min_quantity >= 0), -- 기준 수량. 현재 수량이 이 값 이하이면 발주 필요
   supplier     text not null default '',                                   -- 공급처
+  deleted_at   timestamptz,                                                -- 지운 시각. 비어 있으면 지우지 않은 품목 (복구를 위해 행은 남긴다)
   created_at   timestamptz not null default now()
 );
 
--- 로그인한 사용자에게 조회·등록·수정·삭제 권한을 준다.
--- 삭제는 "품목 전체 지우기" 기능에 쓴다. (키핑 테이블에는 삭제 권한이 없다.)
-grant select, insert, update, delete on items to authenticated;
+-- 로그인한 사용자에게 조회·등록·수정 권한을 준다. 삭제 권한은 주지 않는다.
+-- "품목 전체 지우기"는 행을 없애지 않고 deleted_at에 시각만 적으므로(수정), 삭제 권한이 필요 없다.
+grant select, insert, update on items to authenticated;
 
 -- 행 단위 보안(RLS): 로그인한 사용자만 통과한다.
 alter table items enable row level security;

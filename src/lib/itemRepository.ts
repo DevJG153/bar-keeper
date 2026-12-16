@@ -4,15 +4,33 @@ import { itemToRow, rowToItem } from './itemRow'
 import type { ItemRow } from './itemRow'
 
 // 재고 품목을 데이터베이스와 주고받는 코드는 이 파일에만 둔다.
+//
+// 품목은 실제로 지우지 않는다. 지운 시각(deleted_at)만 적어 두고 목록에서 숨긴다.
+// 그래서 실수로 전부 지워도 복구할 수 있다. (키핑의 소진·폐기 처리와 같은 방식)
 
 const TABLE = 'items'
 
-/** 모든 재고 품목을 불러온다 */
+/** 지우지 않은 재고 품목을 모두 불러온다 */
 export async function fetchItems(client: SupabaseClient): Promise<Item[]> {
-  const { data, error } = await client.from(TABLE).select('*').order('name')
+  const { data, error } = await client
+    .from(TABLE)
+    .select('*')
+    .is('deleted_at', null)
+    .order('name')
   if (error) throw new Error(error.message)
 
   return (data as ItemRow[]).map(rowToItem)
+}
+
+/** 지운 품목이 몇 개인지 센다 (복구할 수 있는 개수) */
+export async function countDeletedItems(client: SupabaseClient): Promise<number> {
+  const { count, error } = await client
+    .from(TABLE)
+    .select('id', { count: 'exact', head: true })
+    .not('deleted_at', 'is', null)
+  if (error) throw new Error(error.message)
+
+  return count ?? 0
 }
 
 /** 새 품목을 저장하고, 데이터베이스가 id를 붙인 결과를 돌려준다 */
@@ -21,16 +39,6 @@ export async function insertItem(client: SupabaseClient, item: NewItem): Promise
   if (error) throw new Error(error.message)
 
   return rowToItem(data as ItemRow)
-}
-
-/**
- * 모든 품목을 지운다. 되돌릴 수 없다.
- * Supabase는 실수로 전체를 지우는 일을 막으려고 조건 없는 delete를 거부한다.
- * 그래서 "id가 0 이상"이라는, 모든 행이 해당하는 조건을 붙인다.
- */
-export async function deleteAllItems(client: SupabaseClient): Promise<void> {
-  const { error } = await client.from(TABLE).delete().gte('id', 0)
-  if (error) throw new Error(error.message)
 }
 
 /** 품목 하나에서 넘겨받은 항목만 바꾼다 */
@@ -48,4 +56,28 @@ export async function updateItem(
   if (error) throw new Error(error.message)
 
   return rowToItem(data as ItemRow)
+}
+
+/** 지금 보이는 품목 전부에 지운 시각을 적는다. 지운 개수를 돌려준다 */
+export async function softDeleteAllItems(client: SupabaseClient): Promise<number> {
+  const { data, error } = await client
+    .from(TABLE)
+    .update({ deleted_at: new Date().toISOString() })
+    .is('deleted_at', null)
+    .select('id')
+  if (error) throw new Error(error.message)
+
+  return data.length
+}
+
+/** 지운 품목 전부의 지운 시각을 비워 되살린다. 되살린 품목을 돌려준다 */
+export async function restoreDeletedItems(client: SupabaseClient): Promise<Item[]> {
+  const { data, error } = await client
+    .from(TABLE)
+    .update({ deleted_at: null })
+    .not('deleted_at', 'is', null)
+    .select()
+  if (error) throw new Error(error.message)
+
+  return (data as ItemRow[]).map(rowToItem)
 }
