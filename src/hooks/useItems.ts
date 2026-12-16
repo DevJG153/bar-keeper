@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { sampleItems } from '../data/sampleItems'
 import type { Item, NewItem } from '../lib/item'
-import { fetchItems, insertItem, updateItem } from '../lib/itemRepository'
+import { deleteAllItems, fetchItems, insertItem, updateItem } from '../lib/itemRepository'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -66,7 +66,24 @@ export function useItems(isLoggedIn: boolean) {
     }
   }
 
+  // 모든 품목을 지운다. 화면에서 확인을 받은 뒤에만 불러야 한다
+  async function clear() {
+    if (!client) {
+      setDemoItems([])
+      return
+    }
+
+    try {
+      await deleteAllItems(client)
+      setDbItems([])
+      setError('')
+    } catch (cause) {
+      setError(`지우지 못했습니다: ${(cause as Error).message}`)
+    }
+  }
+
   return {
+    clear,
     items: client ? (dbItems ?? []) : demoItems,
     loading: client !== null && dbItems === null && error === '',
     error,

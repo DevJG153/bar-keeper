@@ -16,8 +16,9 @@ create table items (
   created_at   timestamptz not null default now()
 );
 
--- 로그인한 사용자에게 조회·등록·수정 권한을 준다. 삭제 권한은 주지 않는다.
-grant select, insert, update on items to authenticated;
+-- 로그인한 사용자에게 조회·등록·수정·삭제 권한을 준다.
+-- 삭제는 "품목 전체 지우기" 기능에 쓴다. (키핑 테이블에는 삭제 권한이 없다.)
+grant select, insert, update, delete on items to authenticated;
 
 -- 행 단위 보안(RLS): 로그인한 사용자만 통과한다.
 alter table items enable row level security;

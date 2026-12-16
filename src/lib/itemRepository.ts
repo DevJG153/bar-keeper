@@ -23,6 +23,16 @@ export async function insertItem(client: SupabaseClient, item: NewItem): Promise
   return rowToItem(data as ItemRow)
 }
 
+/**
+ * 모든 품목을 지운다. 되돌릴 수 없다.
+ * Supabase는 실수로 전체를 지우는 일을 막으려고 조건 없는 delete를 거부한다.
+ * 그래서 "id가 0 이상"이라는, 모든 행이 해당하는 조건을 붙인다.
+ */
+export async function deleteAllItems(client: SupabaseClient): Promise<void> {
+  const { error } = await client.from(TABLE).delete().gte('id', 0)
+  if (error) throw new Error(error.message)
+}
+
 /** 품목 하나에서 넘겨받은 항목만 바꾼다 */
 export async function updateItem(
   client: SupabaseClient,
