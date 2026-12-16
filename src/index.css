@@ -454,6 +454,18 @@ p {
   text-align: center;
 }
 
+/* 지운 품목 복구 안내 */
+.restore-box {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: var(--pill);
+  border-radius: 20px;
+}
+
+.restore-box p {
+  margin: 0 0 12px;
+}
+
 .btn-danger-outline {
   color: var(--red);
   background: var(--bg);

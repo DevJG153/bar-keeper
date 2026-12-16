@@ -12,7 +12,8 @@ type Props = {
 
 /** 재고 페이지: 품목 목록, 분류 필터, 수량 조절, 등록·수정, 발주 필요 표시 */
 function InventoryPage({ isLoggedIn }: Props) {
-  const { items, loading, error, add, update, clear } = useItems(isLoggedIn)
+  const { items, deletedCount, loading, error, add, update, clear, restore } =
+    useItems(isLoggedIn)
 
   // 전체 지우기 경고 창이 떠 있는지
   const [confirmingClear, setConfirmingClear] = useState(false)
@@ -106,15 +107,27 @@ function InventoryPage({ isLoggedIn }: Props) {
           />
 
           {/* 실수로 누르지 않도록, 자주 쓰는 버튼들과 떨어진 목록 맨 아래에 둔다 */}
-          {items.length > 0 && (
+          {(items.length > 0 || deletedCount > 0) && (
             <div className="danger-zone">
-              <button
-                type="button"
-                className="btn btn-danger-outline"
-                onClick={() => setConfirmingClear(true)}
-              >
-                품목 전체 지우기
-              </button>
+              {/* 지운 품목이 있을 때만 복구 버튼을 보여준다 */}
+              {deletedCount > 0 && (
+                <div className="restore-box">
+                  <p>지운 품목 {deletedCount}개를 복구할 수 있습니다.</p>
+                  <button type="button" className="btn btn-primary" onClick={restore}>
+                    지운 품목 복구
+                  </button>
+                </div>
+              )}
+
+              {items.length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-danger-outline"
+                  onClick={() => setConfirmingClear(true)}
+                >
+                  품목 전체 지우기
+                </button>
+              )}
             </div>
           )}
         </>
@@ -123,11 +136,7 @@ function InventoryPage({ isLoggedIn }: Props) {
       {confirmingClear && (
         <ConfirmDialog
           title="정말 전부 지우시겠습니까?"
-          message={
-            isLoggedIn
-              ? `재고 품목 ${items.length}개가 모두 삭제됩니다. 삭제한 품목은 되돌릴 수 없습니다.`
-              : `재고 품목 ${items.length}개가 모두 삭제됩니다. (체험 모드라서 새로고침하면 예시 품목이 다시 나옵니다.)`
-          }
+          message={`재고 품목 ${items.length}개가 목록에서 모두 지워집니다. 실수로 지웠다면 목록 아래의 "지운 품목 복구" 버튼으로 되돌릴 수 있습니다.`}
           confirmLabel="전부 지우기"
           onConfirm={() => {
             setConfirmingClear(false)
