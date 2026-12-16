@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ConfirmDialog from '../components/ConfirmDialog'
 import ItemForm from '../components/ItemForm'
 import ItemList from '../components/ItemList'
 import { useItems } from '../hooks/useItems'
@@ -11,7 +12,10 @@ type Props = {
 
 /** 재고 페이지: 품목 목록, 분류 필터, 수량 조절, 등록·수정, 발주 필요 표시 */
 function InventoryPage({ isLoggedIn }: Props) {
-  const { items, loading, error, add, update } = useItems(isLoggedIn)
+  const { items, loading, error, add, update, clear } = useItems(isLoggedIn)
+
+  // 전체 지우기 경고 창이 떠 있는지
+  const [confirmingClear, setConfirmingClear] = useState(false)
 
   // 검색어, 고른 분류, "발주 필요만 보기" 여부. 세 조건을 차례로 적용한다
   const [query, setQuery] = useState('')
@@ -100,7 +104,38 @@ function InventoryPage({ isLoggedIn }: Props) {
             }
             onUpdate={update}
           />
+
+          {/* 실수로 누르지 않도록, 자주 쓰는 버튼들과 떨어진 목록 맨 아래에 둔다 */}
+          {items.length > 0 && (
+            <div className="danger-zone">
+              <button
+                type="button"
+                className="btn btn-danger-outline"
+                onClick={() => setConfirmingClear(true)}
+              >
+                품목 전체 지우기
+              </button>
+            </div>
+          )}
         </>
+      )}
+
+      {confirmingClear && (
+        <ConfirmDialog
+          title="정말 전부 지우시겠습니까?"
+          message={
+            isLoggedIn
+              ? `재고 품목 ${items.length}개가 모두 삭제됩니다. 삭제한 품목은 되돌릴 수 없습니다.`
+              : `재고 품목 ${items.length}개가 모두 삭제됩니다. (체험 모드라서 새로고침하면 예시 품목이 다시 나옵니다.)`
+          }
+          confirmLabel="전부 지우기"
+          onConfirm={() => {
+            setConfirmingClear(false)
+            setOnlyReorder(false)
+            clear()
+          }}
+          onCancel={() => setConfirmingClear(false)}
+        />
       )}
 
       {/*
