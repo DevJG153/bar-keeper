@@ -514,6 +514,11 @@ p {
   font-weight: 600;
 }
 
+/* 수정 중인 발주 카드는 줄 전체를 써서 넓게 보여준다 */
+.order-card-editing {
+  grid-column: 1 / -1;
+}
+
 /* 메신저로 보낼 글. 줄바꿈을 그대로 보여준다 */
 .order-message {
   margin: 12px 0;

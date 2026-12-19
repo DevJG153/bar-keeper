@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
+import OrderCard from '../components/OrderCard'
+import OrderLinesEditor from '../components/OrderLinesEditor'
 import type { Inventory } from '../hooks/useItems'
 import { useOrders } from '../hooks/useOrders'
-import { adjustQuantity, searchItems } from '../lib/item'
 import {
   buildOrderLines,
-  displayName,
   formatOrderMessage,
   pendingItemIds,
   quantitiesAfterReceipt,
@@ -17,36 +17,22 @@ type Props = {
   inventory: Inventory
 }
 
-// 품목 추가 검색에서 한 번에 보여줄 결과 수
-const MAX_SEARCH_RESULTS = 8
-
-const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })
-
-/** 발주 페이지: 발주서 작성, 메시지 복사·공유, 발주 내역, 입고 처리 */
+/** 발주 페이지: 발주서 작성, 메시지 복사·공유, 발주 내역(수정·삭제), 입고 처리 */
 function OrderPage({ isLoggedIn, inventory }: Props) {
   const { items } = inventory
-  const { orders, loading, error, add, markReceived } = useOrders(isLoggedIn)
+  const { orders, loading, error, add, markReceived, updateLines, remove } =
+    useOrders(isLoggedIn)
 
   // 사용자가 직접 정한 주문 수량. 비어 있으면 발주 필요 품목이 1개씩 자동으로 담긴다
   const [chosen, setChosen] = useState<ChosenQuantities>({})
-  const [query, setQuery] = useState('')
   const [notice, setNotice] = useState('')
-  // 입고 확인 창을 띄운 발주. 없으면 null
+  // 확인 창을 띄운 발주. 없으면 null
   const [receiving, setReceiving] = useState<Order | null>(null)
+  const [deleting, setDeleting] = useState<Order | null>(null)
 
   const pendingIds = pendingItemIds(orders)
   const lines = buildOrderLines(items, chosen, pendingIds)
   const message = formatOrderMessage(lines)
-
-  // 검색 결과에서 이미 담긴 품목은 뺀다
-  const inDraft = new Set(lines.map((line) => line.itemId))
-  const candidates =
-    query.trim() === ''
-      ? []
-      : searchItems(items, query)
-          .filter((item) => !inDraft.has(item.id))
-          .slice(0, MAX_SEARCH_RESULTS)
 
   const pendingOrders = orders.filter((order) => order.receivedAt === null)
 
@@ -78,7 +64,6 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
 
     // 저장한 품목은 "입고 대기"가 되어 자동으로 담기지 않으므로, 직접 정한 수량만 비우면 된다
     setChosen({})
-    setQuery('')
     setNotice('발주 내역에 저장했습니다.')
   }
 
@@ -114,35 +99,12 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
           있습니다.
         </p>
 
-        <input
-          className="search search-wide"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="담을 품목 검색 (한글·영문)"
-          aria-label="담을 품목 검색"
+        <OrderLinesEditor
+          lines={lines}
+          items={items}
+          onQuantityChange={setQuantity}
+          onAdd={(item) => setQuantity(item.id, 1)}
         />
-        {candidates.length > 0 && (
-          <ul className="order-candidates">
-            {candidates.map((item) => (
-              <li key={item.id}>
-                <span>
-                  {item.nameKo || item.name}
-                  <small>
-                    재고 {item.quantity}
-                    {item.unit}
-                  </small>
-                </span>
-                <button type="button" className="btn" onClick={() => setQuantity(item.id, 1)}>
-                  담기
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {query.trim() !== '' && candidates.length === 0 && (
-          <p className="result-count">담을 수 있는 품목이 없습니다.</p>
-        )}
 
         {lines.length === 0 ? (
           <p className="empty">
@@ -151,48 +113,6 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
           </p>
         ) : (
           <>
-            <ul className="order-lines">
-              {lines.map((line) => (
-                <li key={line.itemId}>
-                  <span className="order-line-name">{displayName(line)}</span>
-
-                  <div className="order-line-controls">
-                    <button
-                      type="button"
-                      className="btn stepper-button"
-                      aria-label={`${displayName(line)} 주문 수량 1 줄이기`}
-                      // 주문 수량은 1 아래로 내려가지 않는다. 빼려면 "빼기"를 누른다
-                      onClick={() =>
-                        setQuantity(line.itemId, Math.max(1, adjustQuantity(line.quantity, -1)))
-                      }
-                    >
-                      −
-                    </button>
-                    <span className="order-line-quantity">
-                      {line.quantity}
-                      <small>{line.unit}</small>
-                    </span>
-                    <button
-                      type="button"
-                      className="btn stepper-button"
-                      aria-label={`${displayName(line)} 주문 수량 1 늘리기`}
-                      onClick={() => setQuantity(line.itemId, adjustQuantity(line.quantity, 1))}
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      aria-label={`${displayName(line)} 빼기`}
-                      onClick={() => setQuantity(line.itemId, 0)}
-                    >
-                      빼기
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
             <h3>보낼 메시지</h3>
             <pre className="order-message">{message}</pre>
 
@@ -224,35 +144,14 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
 
         <ul className="keeping-list">
           {orders.map((order) => (
-            <li key={order.id} className="keeping-item">
-              <div className="keeping-head">
-                <span className={order.receivedAt ? 'badge badge-정상' : 'badge badge-임박'}>
-                  {order.receivedAt ? '입고 완료' : '입고 대기'}
-                </span>
-                <span className="keeping-location">{formatDateTime(order.createdAt)}</span>
-              </div>
-
-              <pre className="order-message">{formatOrderMessage(order.lines)}</pre>
-
-              {order.receivedAt ? (
-                <dl className="keeping-meta">
-                  <div>
-                    <dt>입고</dt>
-                    <dd>{formatDateTime(order.receivedAt)}</dd>
-                  </div>
-                </dl>
-              ) : (
-                <div className="keeping-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => setReceiving(order)}
-                  >
-                    입고 완료
-                  </button>
-                </div>
-              )}
-            </li>
+            <OrderCard
+              key={order.id}
+              order={order}
+              items={items}
+              onSave={(newLines) => updateLines(order.id, newLines)}
+              onReceive={() => setReceiving(order)}
+              onDelete={() => setDeleting(order)}
+            />
           ))}
         </ul>
       </section>
@@ -264,6 +163,23 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
           confirmLabel="입고 완료"
           onConfirm={() => handleReceive(receiving)}
           onCancel={() => setReceiving(null)}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="이 발주를 삭제할까요?"
+          message={
+            deleting.receivedAt
+              ? '발주 내역에서 지워집니다. 이미 입고 처리한 발주라서, 늘어난 재고 수량은 그대로 남습니다.'
+              : '발주 내역에서 지워집니다. 담겨 있던 품목이 아직 부족하면 발주서에 다시 자동으로 담깁니다.'
+          }
+          confirmLabel="삭제"
+          onConfirm={() => {
+            remove(deleting.id)
+            setDeleting(null)
+          }}
+          onCancel={() => setDeleting(null)}
         />
       )}
     </>
