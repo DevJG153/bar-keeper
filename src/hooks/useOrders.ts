@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { Order, OrderLine } from '../lib/order'
-import { fetchOrders, insertOrder, markOrderReceived } from '../lib/orderRepository'
+import {
+  fetchOrders,
+  insertOrder,
+  markOrderReceived,
+  softDeleteOrder,
+  updateOrderLines,
+} from '../lib/orderRepository'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -79,7 +85,43 @@ export function useOrders(isLoggedIn: boolean) {
     }
   }
 
+  /** 발주 한 건의 품목 목록을 바꾼다. 성공하면 true를 돌려준다 */
+  async function updateLines(id: number, lines: OrderLine[]): Promise<boolean> {
+    if (!client) {
+      setDemoOrders(demoOrders.map((order) => (order.id === id ? { ...order, lines } : order)))
+      return true
+    }
+
+    try {
+      const saved = await updateOrderLines(client, id, lines)
+      setDbOrders((current) => (current ?? []).map((order) => (order.id === id ? saved : order)))
+      setError('')
+      return true
+    } catch (cause) {
+      setError(`발주를 수정하지 못했습니다: ${(cause as Error).message}`)
+      return false
+    }
+  }
+
+  /** 발주 한 건을 내역에서 지운다 */
+  async function remove(id: number) {
+    if (!client) {
+      setDemoOrders(demoOrders.filter((order) => order.id !== id))
+      return
+    }
+
+    try {
+      await softDeleteOrder(client, id)
+      setDbOrders((current) => (current ?? []).filter((order) => order.id !== id))
+      setError('')
+    } catch (cause) {
+      setError(`발주를 삭제하지 못했습니다: ${(cause as Error).message}`)
+    }
+  }
+
   return {
+    updateLines,
+    remove,
     orders: client ? (dbOrders ?? []) : demoOrders,
     loading: client !== null && dbOrders === null && error === '',
     error,

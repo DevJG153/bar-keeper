@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Item } from './item'
 import {
+  addLine,
+  setLineQuantity,
   buildOrderLines,
   formatOrderMessage,
   pendingItemIds,
@@ -69,6 +71,33 @@ describe('formatOrderMessage', () => {
   it('한글 이름이 없으면 영문 이름을 쓴다', () => {
     const lines: OrderLine[] = [{ itemId: 1, name: 'Campari', nameKo: '', unit: '병', quantity: 1 }]
     expect(formatOrderMessage(lines)).toBe('Campari 1병')
+  })
+})
+
+describe('setLineQuantity', () => {
+  const lines = [line(1, '캄파리', 1), line(3, '아사히', 6)]
+
+  it('한 줄의 수량만 바꾼다', () => {
+    expect(names(setLineQuantity(lines, 1, 2))).toEqual(['캄파리 2', '아사히 6'])
+  })
+
+  it('수량이 0이면 그 줄을 뺀다', () => {
+    expect(names(setLineQuantity(lines, 1, 0))).toEqual(['아사히 6'])
+  })
+
+  it('원본 배열은 바꾸지 않는다', () => {
+    setLineQuantity(lines, 1, 5)
+    expect(names(lines)).toEqual(['캄파리 1', '아사히 6'])
+  })
+})
+
+describe('addLine', () => {
+  it('품목을 1개로 담는다', () => {
+    expect(names(addLine([line(1, '캄파리', 2)], items[1]))).toEqual(['캄파리 2', '미도리 1'])
+  })
+
+  it('이미 담긴 품목은 다시 담지 않는다', () => {
+    expect(names(addLine([line(1, '캄파리', 2)], items[0]))).toEqual(['캄파리 2'])
   })
 })
 

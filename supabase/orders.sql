@@ -7,6 +7,7 @@ create table orders (
   -- 품목 이름을 그때의 값으로 복사해 두어, 나중에 재고에서 이름을 고쳐도 보낸 그대로 남는다.
   lines       jsonb not null,
   received_at timestamptz,                         -- 입고 처리한 시각. 비어 있으면 입고 대기
+  deleted_at  timestamptz,                         -- 지운 시각. 비어 있으면 지우지 않은 발주 (행은 남긴다)
   created_at  timestamptz not null default now()   -- 발주한 시각
 );
 

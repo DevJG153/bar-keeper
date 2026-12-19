@@ -68,6 +68,31 @@ export function buildOrderLines(
   return lines.sort((a, b) => displayName(a).localeCompare(displayName(b), 'ko'))
 }
 
+/**
+ * 저장된 발주를 수정할 때: 한 줄의 주문 수량을 바꾼 새 배열을 돌려준다.
+ * 수량이 0 이하이면 그 줄을 뺀다.
+ */
+export function setLineQuantity(
+  lines: OrderLine[],
+  itemId: number,
+  quantity: number,
+): OrderLine[] {
+  if (quantity <= 0) return lines.filter((line) => line.itemId !== itemId)
+  return lines.map((line) => (line.itemId === itemId ? { ...line, quantity } : line))
+}
+
+/**
+ * 저장된 발주를 수정할 때: 품목 하나를 1개로 담은 새 배열을 돌려준다.
+ * 이미 담긴 품목이면 그대로 돌려준다.
+ */
+export function addLine(lines: OrderLine[], item: Item): OrderLine[] {
+  if (lines.some((line) => line.itemId === item.id)) return lines
+  return [
+    ...lines,
+    { itemId: item.id, name: item.name, nameKo: item.nameKo, unit: item.unit, quantity: 1 },
+  ]
+}
+
 /** 발주서에 적는 이름. 한글 이름이 있으면 한글, 없으면 영문 이름 */
 export function displayName(line: Pick<OrderLine, 'name' | 'nameKo'>): string {
   return line.nameKo || line.name
