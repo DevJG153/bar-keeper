@@ -446,6 +446,92 @@ p {
   border-color: var(--text);
 }
 
+/* ───── 발주 페이지 ───── */
+.order-section {
+  margin-bottom: 56px;
+}
+
+.order-section h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.order-section h3 {
+  margin: 28px 0 8px;
+  font-size: 16px;
+}
+
+.order-candidates,
+.order-lines {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.order-candidates li,
+.order-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 16px;
+}
+
+.order-candidates li + li,
+.order-lines li + li {
+  border-top: 1px solid var(--line);
+}
+
+.order-candidates small,
+.order-line-quantity small {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.order-line-name {
+  font-weight: 600;
+}
+
+.order-line-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-line-controls .stepper-button {
+  width: 40px;
+  height: 40px;
+}
+
+.order-line-quantity {
+  min-width: 56px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* 메신저로 보낼 글. 줄바꿈을 그대로 보여준다 */
+.order-message {
+  margin: 12px 0;
+  padding: 16px;
+  font: inherit;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  background: var(--pill);
+  border-radius: 16px;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 /* ───── 위험한 작업: 전체 지우기 버튼과 경고 창 ───── */
 .danger-zone {
   margin-top: 48px;
