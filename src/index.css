@@ -139,14 +139,15 @@ p {
   }
 
   /* 탭이 많으면(재고 분류 9개) 여러 줄로 쌓이지 않고 옆으로 밀어서 본다 */
-  .tabs {
+  /* 파일 아래쪽의 기본 .tabs 규칙보다 우선하도록 .toolbar를 앞에 붙였다 */
+  .toolbar .tabs {
     flex-wrap: nowrap;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .tab {
+  .toolbar .tab {
     flex-shrink: 0;
   }
 }
