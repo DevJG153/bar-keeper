@@ -84,6 +84,31 @@ export function useItems(isLoggedIn: boolean) {
     }
   }
 
+  // 여러 품목의 수량을 한꺼번에 바꾼다. 발주한 술이 입고됐을 때 쓴다
+  async function setQuantities(changes: { id: number; quantity: number }[]) {
+    const quantityOf = new Map(changes.map((change) => [change.id, change.quantity]))
+    const apply = (list: Item[]) =>
+      list.map((item) =>
+        quantityOf.has(item.id) ? { ...item, quantity: quantityOf.get(item.id)! } : item,
+      )
+
+    if (!client) {
+      setDemoItems(apply(demoItems))
+      return
+    }
+
+    try {
+      // 품목마다 요청을 보내고, 전부 끝날 때까지 기다린다
+      await Promise.all(
+        changes.map((change) => updateItem(client, change.id, { quantity: change.quantity })),
+      )
+      setDbItems((current) => apply(current ?? []))
+      setError('')
+    } catch (cause) {
+      setError(`재고 수량을 바꾸지 못했습니다: ${(cause as Error).message}`)
+    }
+  }
+
   // 보이는 품목을 전부 지운다. 실제로 없애지 않고 따로 보관해 두므로 restore로 되돌릴 수 있다
   async function clear() {
     if (!client) {
@@ -128,7 +153,11 @@ export function useItems(isLoggedIn: boolean) {
     error,
     add,
     update,
+    setQuantities,
     clear,
     restore,
   }
 }
+
+// 이 훅이 돌려주는 값의 타입. 재고 데이터를 props로 넘겨받는 페이지에서 쓴다
+export type Inventory = ReturnType<typeof useItems>

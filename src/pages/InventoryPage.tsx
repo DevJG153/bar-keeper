@@ -2,18 +2,19 @@ import { useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ItemForm from '../components/ItemForm'
 import ItemList from '../components/ItemList'
-import { useItems } from '../hooks/useItems'
+import type { Inventory } from '../hooks/useItems'
 import { CATEGORIES, filterByCategory, itemsToReorder, searchItems } from '../lib/item'
 import type { Category } from '../lib/item'
 
 type Props = {
   isLoggedIn: boolean
+  // 재고 데이터는 App이 한 번만 불러와서 재고·발주 페이지에 함께 넘겨준다
+  inventory: Inventory
 }
 
 /** 재고 페이지: 품목 목록, 분류 필터, 수량 조절, 등록·수정, 발주 필요 표시 */
-function InventoryPage({ isLoggedIn }: Props) {
-  const { items, deletedCount, loading, error, add, update, clear, restore } =
-    useItems(isLoggedIn)
+function InventoryPage({ isLoggedIn, inventory }: Props) {
+  const { items, deletedCount, loading, error, add, update, clear, restore } = inventory
 
   // 전체 지우기 경고 창이 떠 있는지
   const [confirmingClear, setConfirmingClear] = useState(false)
