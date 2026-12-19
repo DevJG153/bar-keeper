@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { summarize } from './home'
+import { formatDateLabel, summarize } from './home'
 import type { Item } from './item'
 import type { ClosedReason, Keeping } from './keeping'
 import type { Order } from './order'
@@ -43,6 +43,13 @@ const order = (id: number, itemIds: number[], changes: Partial<Order> = {}): Ord
 })
 
 const ids = (list: { id: number }[]) => list.map((entry) => entry.id)
+
+describe('formatDateLabel', () => {
+  it('날짜를 요일과 함께 한글로 적는다', () => {
+    expect(formatDateLabel('2026-12-19')).toBe('2026년 12월 19일 토요일')
+    expect(formatDateLabel('2027-01-03')).toBe('2027년 1월 3일 일요일')
+  })
+})
 
 describe('summarize - 키핑', () => {
   it('보관 중인 병을 만료와 임박으로 나눈다', () => {

@@ -1,9 +1,9 @@
 import { SECTIONS } from '../lib/sections'
-import type { Section } from '../lib/sections'
+import type { Page } from '../lib/sections'
 
 type Props = {
-  section: Section
-  onSectionChange: (section: Section) => void
+  section: Page
+  onSectionChange: (page: Page) => void
   isLoggedIn: boolean
   // 데이터베이스 연결 설정이 있을 때만 로그인 버튼을 보여준다
   canLogin: boolean
@@ -23,7 +23,16 @@ function Header({
   return (
     <header className="site-header">
       <div className="header-left">
-        <span className="brand">Bar Keeper</span>
+        {/* 앱 이름을 누르면 홈으로 간다. 메뉴 칸을 늘리지 않기 위해 "홈" 버튼을 따로 두지 않았다 */}
+        <button
+          type="button"
+          className="brand"
+          aria-label="Bar Keeper 홈으로"
+          aria-current={section === '홈' ? 'page' : undefined}
+          onClick={() => onSectionChange('홈')}
+        >
+          Bar Keeper
+        </button>
 
         <nav className="header-nav">
           {SECTIONS.map((name) => (

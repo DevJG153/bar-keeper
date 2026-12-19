@@ -14,6 +14,15 @@ export type HomeSummary = {
   pendingOrderCount: number // 입고를 기다리는 발주 건수
 }
 
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
+
+/** 'YYYY-MM-DD'를 화면에 보여줄 글로 바꾼다. 예: '2026-12-19' → '2026년 12월 19일 토요일' */
+export function formatDateLabel(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  const weekday = WEEKDAYS[new Date(year, month - 1, day).getDay()]
+  return `${year}년 ${month}월 ${day}일 ${weekday}요일`
+}
+
 /**
  * 키핑, 재고, 발주 데이터에서 홈 화면의 요약을 만든다.
  * 새로운 규칙은 없고, 각 페이지가 쓰는 판정 함수를 그대로 모아 쓴다.

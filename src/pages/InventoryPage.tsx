@@ -10,10 +10,12 @@ type Props = {
   isLoggedIn: boolean
   // 재고 데이터는 App이 한 번만 불러와서 재고·발주 페이지에 함께 넘겨준다
   inventory: Inventory
+  // 홈에서 "발주 필요"를 눌러 들어왔으면 true. 발주 필요만 보기를 켠 채로 시작한다
+  startWithReorderOnly: boolean
 }
 
 /** 재고 페이지: 품목 목록, 분류 필터, 수량 조절, 등록·수정, 발주 필요 표시 */
-function InventoryPage({ isLoggedIn, inventory }: Props) {
+function InventoryPage({ isLoggedIn, inventory, startWithReorderOnly }: Props) {
   const { items, deletedCount, loading, error, add, update, clear, restore } = inventory
 
   // 전체 지우기 경고 창이 떠 있는지
@@ -22,7 +24,7 @@ function InventoryPage({ isLoggedIn, inventory }: Props) {
   // 검색어, 고른 분류, "발주 필요만 보기" 여부. 세 조건을 차례로 적용한다
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<Category | '전체'>('전체')
-  const [onlyReorder, setOnlyReorder] = useState(false)
+  const [onlyReorder, setOnlyReorder] = useState(startWithReorderOnly)
 
   const found = searchItems(items, query)
   const inCategory = filterByCategory(found, category)
