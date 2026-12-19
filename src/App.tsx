@@ -2,6 +2,8 @@ import { useState } from 'react'
 import Header from './components/Header'
 import LoginPage from './components/LoginPage'
 import { useItems } from './hooks/useItems'
+import { useKeepings } from './hooks/useKeepings'
+import { useOrders } from './hooks/useOrders'
 import { useSession } from './hooks/useSession'
 import type { Section } from './lib/sections'
 import { supabase } from './lib/supabase'
@@ -17,9 +19,11 @@ function App() {
   const { session, checking } = useSession()
   const isLoggedIn = session !== null
 
-  // 재고 데이터는 재고 페이지와 발주 페이지가 함께 쓰므로 여기서 한 번만 불러온다.
-  // 페이지마다 따로 불러오면 한쪽에서 바꾼 수량이 다른 쪽에 반영되지 않는다.
+  // 데이터는 여러 페이지가 함께 쓰므로 여기서 한 번만 불러온다.
+  // 페이지마다 따로 불러오면 한쪽에서 바꾼 내용이 다른 쪽에 반영되지 않는다.
+  const keepingState = useKeepings(isLoggedIn)
   const inventory = useItems(isLoggedIn)
+  const orderState = useOrders(isLoggedIn)
 
   const [section, setSection] = useState<Section>('키핑')
   const [wantsLogin, setWantsLogin] = useState(false)
@@ -60,13 +64,13 @@ function App() {
         {!checking && (
           <>
             <div hidden={showLoginPage || section !== '키핑'}>
-              <KeepingPage isLoggedIn={isLoggedIn} />
+              <KeepingPage isLoggedIn={isLoggedIn} keepingState={keepingState} />
             </div>
             <div hidden={showLoginPage || section !== '재고'}>
               <InventoryPage isLoggedIn={isLoggedIn} inventory={inventory} />
             </div>
             <div hidden={showLoginPage || section !== '발주'}>
-              <OrderPage isLoggedIn={isLoggedIn} inventory={inventory} />
+              <OrderPage isLoggedIn={isLoggedIn} inventory={inventory} orderState={orderState} />
             </div>
           </>
         )}

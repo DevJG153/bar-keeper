@@ -10,6 +10,9 @@ import { supabase } from '../lib/supabase'
  * - 로그인한 상태: 데이터베이스에서 불러오고, 바꿀 때마다 데이터베이스에 저장한다.
  * - 로그인하지 않은 상태(체험 모드): 샘플 데이터를 화면에서만 바꾼다. 새로고침하면 사라진다.
  */
+// 이 훅이 돌려주는 값의 모양. 페이지가 props로 받을 때 쓴다
+export type KeepingState = ReturnType<typeof useKeepings>
+
 export function useKeepings(isLoggedIn: boolean) {
   const client = isLoggedIn ? supabase : null
 

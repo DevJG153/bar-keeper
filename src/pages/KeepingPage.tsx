@@ -1,20 +1,22 @@
 import { useState } from 'react'
 import KeepingForm from '../components/KeepingForm'
 import KeepingList from '../components/KeepingList'
-import { useKeepings } from '../hooks/useKeepings'
+import type { KeepingState } from '../hooks/useKeepings'
 import { isStored, searchByCustomer, todayString } from '../lib/keeping'
 
 type Props = {
   isLoggedIn: boolean
+  // 키핑 데이터는 App이 한 번만 불러와서 홈과 키핑 페이지에 함께 넘겨준다
+  keepingState: KeepingState
 }
 
 // 목록 화면 안의 탭
 type Tab = '보관 중' | '지난 기록'
 
 /** 키핑 페이지: 등록, 이름 검색, 상태 표시, 소진·폐기 처리와 취소 */
-function KeepingPage({ isLoggedIn }: Props) {
+function KeepingPage({ isLoggedIn, keepingState }: Props) {
   const today = todayString()
-  const { keepings, loading, error, add, setClosedAs } = useKeepings(isLoggedIn)
+  const { keepings, loading, error, add, setClosedAs } = keepingState
 
   const [tab, setTab] = useState<Tab>('보관 중')
   const [query, setQuery] = useState('')

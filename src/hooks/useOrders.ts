@@ -17,6 +17,9 @@ import { supabase } from '../lib/supabase'
  *
  * 삭제한 발주도 목록에 그대로 두고 deletedAt으로 구분한다. 그래서 복구할 수 있다.
  */
+// 이 훅이 돌려주는 값의 모양. 페이지가 props로 받을 때 쓴다
+export type OrderState = ReturnType<typeof useOrders>
+
 export function useOrders(isLoggedIn: boolean) {
   const client = isLoggedIn ? supabase : null
 

@@ -3,7 +3,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import OrderCard from '../components/OrderCard'
 import OrderLinesEditor from '../components/OrderLinesEditor'
 import type { Inventory } from '../hooks/useItems'
-import { useOrders } from '../hooks/useOrders'
+import type { OrderState } from '../hooks/useOrders'
 import {
   buildOrderLines,
   formatOrderMessage,
@@ -15,16 +15,17 @@ import type { ChosenQuantities, Order } from '../lib/order'
 type Props = {
   isLoggedIn: boolean
   inventory: Inventory
+  orderState: OrderState
 }
 
 const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })
 
 /** 발주 페이지:발주서 작성, 메시지 복사·공유, 발주 내역(수정·삭제), 입고 처리 */
-function OrderPage({ isLoggedIn, inventory }: Props) {
+function OrderPage({ isLoggedIn, inventory, orderState }: Props) {
   const { items } = inventory
   const { orders, deletedOrders, loading, error, add, markReceived, updateLines, remove, restore } =
-    useOrders(isLoggedIn)
+    orderState
 
   // 사용자가 직접 정한 주문 수량. 비어 있으면 발주 필요 품목이 1개씩 자동으로 담긴다
   const [chosen, setChosen] = useState<ChosenQuantities>({})
