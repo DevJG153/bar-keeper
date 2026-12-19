@@ -102,17 +102,29 @@ describe('addLine', () => {
 })
 
 describe('pendingItemIds', () => {
+  const order = (id: number, lines: OrderLine[], extra: Partial<Order> = {}): Order => ({
+    id,
+    createdAt: '2026-12-01T10:00:00Z',
+    lines,
+    receivedAt: null,
+    deletedAt: null,
+    ...extra,
+  })
+
   it('아직 입고되지 않은 발주의 품목만 모은다', () => {
-    const orders: Order[] = [
-      { id: 1, createdAt: '2026-12-01T10:00:00Z', lines: [line(1, '캄파리', 1)], receivedAt: null },
-      {
-        id: 2,
-        createdAt: '2026-12-02T10:00:00Z',
-        lines: [line(3, '아사히', 6)],
-        receivedAt: '2026-12-03T10:00:00Z',
-      },
+    const orders = [
+      order(1, [line(1, '캄파리', 1)]),
+      order(2, [line(3, '아사히', 6)], { receivedAt: '2026-12-03T10:00:00Z' }),
     ]
     expect([...pendingItemIds(orders)]).toEqual([1])
+  })
+
+  it('삭제한 발주의 품목은 세지 않는다', () => {
+    const orders = [
+      order(1, [line(1, '캄파리', 1)], { deletedAt: '2026-12-02T10:00:00Z' }),
+      order(2, [line(3, '아사히', 6)]),
+    ]
+    expect([...pendingItemIds(orders)]).toEqual([3])
   })
 })
 

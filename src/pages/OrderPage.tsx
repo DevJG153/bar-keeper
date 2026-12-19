@@ -17,10 +17,13 @@ type Props = {
   inventory: Inventory
 }
 
-/** 발주 페이지: 발주서 작성, 메시지 복사·공유, 발주 내역(수정·삭제), 입고 처리 */
+const formatDateTime = (iso: string) =>
+  new Date(iso).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })
+
+/** 발주 페이지:발주서 작성, 메시지 복사·공유, 발주 내역(수정·삭제), 입고 처리 */
 function OrderPage({ isLoggedIn, inventory }: Props) {
   const { items } = inventory
-  const { orders, loading, error, add, markReceived, updateLines, remove } =
+  const { orders, deletedOrders, loading, error, add, markReceived, updateLines, remove, restore } =
     useOrders(isLoggedIn)
 
   // 사용자가 직접 정한 주문 수량. 비어 있으면 발주 필요 품목이 1개씩 자동으로 담긴다
@@ -154,6 +157,29 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
             />
           ))}
         </ul>
+
+        {/* 삭제한 발주는 접어 두고, 펼치면 복구할 수 있다 */}
+        {deletedOrders.length > 0 && (
+          <details className="deleted-orders">
+            <summary>삭제한 발주 {deletedOrders.length}건</summary>
+            <ul className="keeping-list">
+              {deletedOrders.map((order) => (
+                <li key={order.id} className="keeping-item">
+                  <div className="keeping-head">
+                    <span className="badge badge-만료">삭제됨</span>
+                    <span className="keeping-location">{formatDateTime(order.createdAt)}</span>
+                  </div>
+                  <pre className="order-message">{formatOrderMessage(order.lines)}</pre>
+                  <div className="keeping-actions">
+                    <button type="button" className="btn" onClick={() => restore(order.id)}>
+                      복구
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       {receiving && (
@@ -171,8 +197,8 @@ function OrderPage({ isLoggedIn, inventory }: Props) {
           title="이 발주를 삭제할까요?"
           message={
             deleting.receivedAt
-              ? '발주 내역에서 지워집니다. 이미 입고 처리한 발주라서, 늘어난 재고 수량은 그대로 남습니다.'
-              : '발주 내역에서 지워집니다. 담겨 있던 품목이 아직 부족하면 발주서에 다시 자동으로 담깁니다.'
+              ? '발주 내역에서 지워집니다. 이미 입고 처리한 발주라서, 늘어난 재고 수량은 그대로 남습니다. 잘못 지웠다면 "삭제한 발주"에서 복구할 수 있습니다.'
+              : '발주 내역에서 지워집니다. 담겨 있던 품목이 아직 부족하면 발주서에 다시 자동으로 담깁니다. 잘못 지웠다면 "삭제한 발주"에서 복구할 수 있습니다.'
           }
           confirmLabel="삭제"
           onConfirm={() => {

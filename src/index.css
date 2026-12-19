@@ -519,6 +519,17 @@ p {
   grid-column: 1 / -1;
 }
 
+/* 접어 둔 "삭제한 발주" 목록 */
+.deleted-orders {
+  margin-top: 32px;
+}
+
+.deleted-orders summary {
+  margin-bottom: 16px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
 /* 메신저로 보낼 글. 줄바꿈을 그대로 보여준다 */
 .order-message {
   margin: 12px 0;

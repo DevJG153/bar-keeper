@@ -19,6 +19,12 @@ export type Order = {
   createdAt: string // 발주한 시각 (ISO 문자열)
   lines: OrderLine[]
   receivedAt: string | null // 입고 처리한 시각. 아직 안 들어왔으면 null
+  deletedAt: string | null // 삭제한 시각. 삭제하지 않았으면 null (복구할 수 있게 기록은 남긴다)
+}
+
+/** 삭제하지 않은 발주인지 */
+export function isActiveOrder(order: Order): boolean {
+  return order.deletedAt === null
 }
 
 /**
@@ -27,11 +33,11 @@ export type Order = {
  */
 export type ChosenQuantities = Record<number, number>
 
-/** 발주는 했지만 아직 입고되지 않은 품목의 id 모음 */
+/** 발주는 했지만 아직 입고되지 않은 품목의 id 모음. 삭제한 발주는 세지 않는다 */
 export function pendingItemIds(orders: Order[]): Set<number> {
   const ids = new Set<number>()
   for (const order of orders) {
-    if (order.receivedAt !== null) continue
+    if (order.receivedAt !== null || !isActiveOrder(order)) continue
     for (const line of order.lines) ids.add(line.itemId)
   }
   return ids
