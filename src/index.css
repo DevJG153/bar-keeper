@@ -109,9 +109,53 @@ p {
     display: none;
   }
 
+  /* 메뉴가 세 개라 자리가 모자란다. 간격과 글자를 조금 줄여 한 줄에 담는다 */
   .site-header {
+    gap: 6px;
     padding-left: 14px;
   }
+
+  .header-left,
+  .header-right {
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .header-nav {
+    gap: 0;
+  }
+
+  .nav-link {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+
+  .site-header .btn {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  /* 탭이 많으면(재고 분류 9개) 여러 줄로 쌓이지 않고 옆으로 밀어서 본다 */
+  .tabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex-shrink: 0;
+  }
+}
+
+/* 버튼 글자는 좁은 화면에서도 세로로 꺾이지 않게 한다 */
+.nav-link,
+.btn,
+.tab {
+  white-space: nowrap;
 }
 
 /* 현재 모드 표시. 앞에 색 점이 붙는다 */
