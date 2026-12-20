@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { buildSampleOrders } from '../data/sampleOrders'
 import { isActiveOrder } from '../lib/order'
 import type { Order, OrderLine } from '../lib/order'
 import {
@@ -23,7 +24,8 @@ export type OrderState = ReturnType<typeof useOrders>
 export function useOrders(isLoggedIn: boolean) {
   const client = isLoggedIn ? supabase : null
 
-  const [demoOrders, setDemoOrders] = useState<Order[]>([])
+  // 체험 모드는 어제 넣은 발주 한 건으로 시작한다. 함수를 넘기면 처음 한 번만 실행된다
+  const [demoOrders, setDemoOrders] = useState<Order[]>(() => buildSampleOrders(new Date()))
   const [dbOrders, setDbOrders] = useState<Order[] | null>(null)
   const [error, setError] = useState('')
 

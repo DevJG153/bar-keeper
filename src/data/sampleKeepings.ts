@@ -1,13 +1,50 @@
+import { addDays, calcExpiryDate } from '../lib/keeping'
 import type { Keeping } from '../lib/keeping'
 
 /**
- * 화면 개발용 샘플 데이터.
+ * 체험 모드용 샘플 데이터.
  *
- * - 술 종류와 키핑일·만료일은 실제 매장 기록의 형식을 따른다.
  * - 손님 이름, 전화번호 뒷자리, 담당자, 보관 위치는 모두 가짜 값이다.
- * - 8병 모두 손님이 다 마셔서 보관이 끝난 기록이다.
+ * - 보관 중인 6병은 "오늘"을 기준으로 날짜를 만든다. 날짜를 고정해 두면
+ *   시간이 지나면서 전부 만료로 바뀌어, 체험하는 사람이 임박·정상 상태를 볼 수 없기 때문이다.
+ * - 보관이 끝난 8병은 지난 기록이라 날짜를 고정해 둔다.
  */
-export const sampleKeepings: Keeping[] = [
+
+// 보관 중인 병: [며칠 전에 키핑했는지, 손님, 전화 뒷자리, 술, 담당자, 위치]
+// 키핑 기한이 2개월(59~62일)이므로 70·65일 전은 만료, 57·55일 전은 임박, 30·10일 전은 정상이 된다
+const STORED: [number, string, string, string, string, string][] = [
+  [70, '임테스트', '0009', '글렌피딕 15년', '담당자A', 'D-1'],
+  [65, '한테스트', '0010', '맥켈란 12년 셰리 오크', '담당자B', 'D-2'],
+  [57, '오테스트', '0011', '발베니 14년', '담당자A', 'D-3'],
+  [55, '서테스트', '0012', '글렌리벳 15년', '담당자B', 'E-1'],
+  [30, '신테스트', '0013', '글렌모렌지 12년', '담당자A', 'E-2'],
+  [10, '권테스트', '0014', '싱글톤 15년', '담당자B', 'E-3'],
+]
+
+/** 오늘 날짜('YYYY-MM-DD')를 받아 체험 모드의 키핑 목록을 만든다 */
+export function buildSampleKeepings(today: string): Keeping[] {
+  const stored: Keeping[] = STORED.map(
+    ([daysAgo, customerName, phoneLast4, liquor, staff, location], index) => {
+      const keptOn = addDays(today, -daysAgo)
+      return {
+        id: closedKeepings.length + index + 1,
+        customerName,
+        phoneLast4,
+        liquor,
+        keptOn,
+        expiresOn: calcExpiryDate(keptOn),
+        staff,
+        location,
+        closedAs: null,
+      }
+    },
+  )
+
+  return [...stored, ...closedKeepings]
+}
+
+// 손님이 다 마셔서 보관이 끝난 기록. 술 종류와 날짜는 실제 매장 기록의 형식을 따른다
+const closedKeepings: Keeping[] = [
   {
     id: 1,
     customerName: '김테스트',

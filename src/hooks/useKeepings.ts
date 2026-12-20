@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { sampleKeepings } from '../data/sampleKeepings'
+import { buildSampleKeepings } from '../data/sampleKeepings'
+import { todayString } from '../lib/keeping'
 import type { ClosedReason, Keeping, NewKeeping } from '../lib/keeping'
 import { fetchKeepings, insertKeeping, updateClosedAs } from '../lib/keepingRepository'
 import { supabase } from '../lib/supabase'
@@ -17,7 +18,10 @@ export function useKeepings(isLoggedIn: boolean) {
   const client = isLoggedIn ? supabase : null
 
   // 체험 모드용 목록
-  const [demoKeepings, setDemoKeepings] = useState<Keeping[]>(sampleKeepings)
+  // 함수를 넘기면 처음 한 번만 실행된다. 오늘 날짜를 기준으로 샘플을 만든다
+  const [demoKeepings, setDemoKeepings] = useState<Keeping[]>(() =>
+    buildSampleKeepings(todayString()),
+  )
   // 데이터베이스에서 불러온 목록. 아직 불러오는 중이면 null
   const [dbKeepings, setDbKeepings] = useState<Keeping[] | null>(null)
   const [error, setError] = useState('')

@@ -95,9 +95,19 @@ export function getKeepingStatus(expiryDate: string, today: string): KeepingStat
   return '정상'
 }
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000 // 하루를 밀리초로
+
+/**
+ * 날짜에 며칠을 더한 날짜를 돌려준다. 음수를 주면 그만큼 앞선 날짜다.
+ * 예: ('2026-12-30', 3) → '2027-01-02'
+ */
+export function addDays(date: string, days: number): string {
+  // UTC 자정 기준으로 계산하고 다시 'YYYY-MM-DD'만 잘라 낸다
+  return new Date(Date.parse(date) + days * MS_PER_DAY).toISOString().slice(0, 10)
+}
+
 /** from에서 to까지 며칠인지 돌려준다. to가 더 과거면 음수 */
 function daysBetween(from: string, to: string): number {
-  const MS_PER_DAY = 24 * 60 * 60 * 1000 // 하루를 밀리초로
   // 'YYYY-MM-DD' 문자열은 Date.parse가 UTC 자정으로 해석하므로 시간대 영향을 받지 않는다
   return Math.round((Date.parse(to) - Date.parse(from)) / MS_PER_DAY)
 }

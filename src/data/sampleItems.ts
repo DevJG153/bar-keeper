@@ -8,9 +8,19 @@ import type { Category, Item, Unit } from '../lib/item'
  * - 현재 수량, 기준 수량은 화면 확인을 위해 넣은 임시 값이다.
  */
 
-// 임시 수량: 모든 품목이 현재 2, 기준 1에서 시작한다
+// 임시 수량: 대부분의 품목이 현재 2, 기준 1에서 시작한다
 const TEMP_QUANTITY = 2
 const TEMP_MIN_QUANTITY = 1
+
+// 몇 품목은 처음부터 모자라게 둔다. 체험 모드에서 "발주 필요"가 어떻게 보이는지 바로 볼 수 있게 하려는 것이다
+// { 영문 이름: 현재 수량 }
+const LOW_STOCK: Record<string, number> = {
+  'Macallan 12 Double Cask': 1,
+  'Balvenie 12': 0,
+  Campari: 1,
+  Kahlua: 1,
+  'Lime Juice': 0,
+}
 
 // [영문 이름, 한글 이름] 또는 단위가 '병'이 아닐 때 [영문 이름, 한글 이름, 단위]
 type Entry = [string, string] | [string, string, Unit]
@@ -233,7 +243,7 @@ export const sampleItems: Item[] = Object.entries(entriesByCategory)
   .map((item, index) => ({
     id: index + 1,
     ...item,
-    quantity: TEMP_QUANTITY,
+    quantity: LOW_STOCK[item.name] ?? TEMP_QUANTITY,
     minQuantity: TEMP_MIN_QUANTITY,
     supplier: '',
   }))
