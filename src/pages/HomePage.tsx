@@ -8,6 +8,8 @@ import { displayName } from '../lib/order'
 
 type Props = {
   isLoggedIn: boolean
+  // 로그인한 계정의 이메일. 체험 모드에서는 빈 문자열
+  accountEmail: string
   keepingState: KeepingState
   inventory: Inventory
   orderState: OrderState
@@ -23,6 +25,7 @@ const PREVIEW_COUNT = 3
 /** 홈: 앱을 열면 오늘 확인할 일(치울 병, 부족한 재고, 기다리는 발주)을 한 화면에 보여준다 */
 function HomePage({
   isLoggedIn,
+  accountEmail,
   keepingState,
   inventory,
   orderState,
@@ -49,6 +52,12 @@ function HomePage({
       <section className="hero">
         <h1>오늘 할 일</h1>
         <p className="hero-sub">{formatDateLabel(today)}</p>
+        {/* 어느 매장 계정의 데이터를 보고 있는지 알 수 있게 이메일을 보여준다 */}
+        {isLoggedIn && accountEmail && (
+          <p className="notice">
+            <strong className="account-email">{accountEmail}</strong> 계정의 매장 데이터입니다.
+          </p>
+        )}
         {!isLoggedIn && (
           <p className="notice">
             체험 모드입니다. 샘플 데이터로 동작하고, 바꾼 내용은 새로고침하면 사라집니다.

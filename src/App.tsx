@@ -79,6 +79,7 @@ function App() {
             <div hidden={showLoginPage || section !== '홈'}>
               <HomePage
                 isLoggedIn={isLoggedIn}
+                accountEmail={session?.user.email ?? ''}
                 keepingState={keepingState}
                 inventory={inventory}
                 orderState={orderState}
