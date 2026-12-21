@@ -16,7 +16,17 @@ type Props = {
 
 /** 재고 페이지: 품목 목록, 분류 필터, 수량 조절, 등록·수정, 발주 필요 표시 */
 function InventoryPage({ isLoggedIn, inventory, startWithReorderOnly }: Props) {
-  const { items, deletedCount, loading, error, add, update, clear, restore } = inventory
+  const { items, deletedCount, loading, error, add, update, clear, restore, loadDefaults } =
+    inventory
+
+  // 기본 품목을 불러오는 중인지. 두 번 눌리지 않게 버튼을 잠근다
+  const [loadingDefaults, setLoadingDefaults] = useState(false)
+
+  async function handleLoadDefaults() {
+    setLoadingDefaults(true)
+    await loadDefaults()
+    setLoadingDefaults(false)
+  }
 
   // 전체 지우기 경고 창이 떠 있는지
   const [confirmingClear, setConfirmingClear] = useState(false)
@@ -108,6 +118,24 @@ function InventoryPage({ isLoggedIn, inventory, startWithReorderOnly }: Props) {
             }
             onUpdate={update}
           />
+
+          {/* 품목이 하나도 없는 매장(막 가입했거나 전부 지운 경우)에는 기본 품목을 불러오는 길을 보여준다 */}
+          {items.length === 0 && (
+            <div className="restore-box">
+              <p>
+                바에서 자주 쓰는 기본 품목을 한 번에 불러올 수 있습니다. 불러온 뒤에는 이 매장의
+                품목이라 자유롭게 고치거나 지울 수 있습니다. 수량은 임시 값이니 세어서 고쳐 주세요.
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={loadingDefaults}
+                onClick={handleLoadDefaults}
+              >
+                {loadingDefaults ? '불러오는 중...' : '기본 품목 불러오기'}
+              </button>
+            </div>
+          )}
 
           {/* 실수로 누르지 않도록, 자주 쓰는 버튼들과 떨어진 목록 맨 아래에 둔다 */}
           {(items.length > 0 || deletedCount > 0) && (
