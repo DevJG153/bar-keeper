@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { signupErrorMessage, validateSignup } from './signup'
+import { signupErrorMessage, validateSignup, loginErrorMessage } from './signup'
 
 describe('validateSignup', () => {
   it('문제가 없으면 빈 문자열을 돌려준다', () => {
@@ -31,6 +31,18 @@ describe('signupErrorMessage', () => {
   it('모르는 오류는 일반 안내로 바꾼다', () => {
     expect(signupErrorMessage('something unexpected')).toBe(
       '가입하지 못했습니다. 잠시 뒤에 다시 시도해 주세요.',
+    )
+  })
+})
+
+describe('loginErrorMessage', () => {
+  it('메일 확인을 안 한 계정이면 메일을 확인하라고 알려 준다', () => {
+    expect(loginErrorMessage('Email not confirmed')).toContain('이메일 확인')
+  })
+
+  it('그 밖의 실패는 이메일 또는 비밀번호 문제로 알려 준다', () => {
+    expect(loginErrorMessage('Invalid login credentials')).toBe(
+      '이메일 또는 비밀번호가 올바르지 않습니다.',
     )
   })
 })

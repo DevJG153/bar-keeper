@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { MIN_PASSWORD_LENGTH, signupErrorMessage, validateSignup } from '../lib/signup'
+import { loginErrorMessage, MIN_PASSWORD_LENGTH, signupErrorMessage, validateSignup } from '../lib/signup'
 import { supabase } from '../lib/supabase'
 
 type Props = {
@@ -35,7 +35,7 @@ function LoginPage({ onBack }: Props) {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
 
     // 성공하면 useSession이 로그인 상태 변화를 알아채고 App이 화면을 바꾼다
-    if (signInError) setError('이메일 또는 비밀번호가 올바르지 않습니다.')
+    if (signInError) setError(loginErrorMessage(signInError.message))
   }
 
   async function signup() {

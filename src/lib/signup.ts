@@ -25,3 +25,16 @@ export function signupErrorMessage(message: string): string {
     return '지금은 회원가입을 받지 않습니다.'
   return '가입하지 못했습니다. 잠시 뒤에 다시 시도해 주세요.'
 }
+
+/**
+ * 로그인에 실패했을 때 보여줄 말.
+ * 비밀번호가 틀린 것과 "가입은 했지만 메일 확인을 아직 안 한 것"은 해야 할 일이 다르므로 구분해서 알려 준다.
+ */
+export function loginErrorMessage(message: string): string {
+  const text = message.toLowerCase()
+  if (text.includes('not confirmed'))
+    return '이메일 확인이 아직 끝나지 않았습니다. 가입할 때 받은 메일의 링크를 눌러 주세요.'
+  if (text.includes('rate limit') || text.includes('security purposes'))
+    return '요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.'
+  return '이메일 또는 비밀번호가 올바르지 않습니다.'
+}
