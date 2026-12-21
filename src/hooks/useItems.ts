@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { sampleItems } from '../data/sampleItems'
 import type { Item, NewItem } from '../lib/item'
+import { quantitiesAfterReceipt } from '../lib/order'
+import type { OrderLine } from '../lib/order'
 import {
   countDeletedItems,
   fetchItems,
   insertItem,
+  loadDefaultItems,
   restoreDeletedItems,
   softDeleteAllItems,
   updateItem,
@@ -84,28 +87,46 @@ export function useItems(isLoggedIn: boolean) {
     }
   }
 
-  // 여러 품목의 수량을 한꺼번에 바꾼다. 발주한 술이 입고됐을 때 쓴다
-  async function setQuantities(changes: { id: number; quantity: number }[]) {
-    const quantityOf = new Map(changes.map((change) => [change.id, change.quantity]))
-    const apply = (list: Item[]) =>
-      list.map((item) =>
-        quantityOf.has(item.id) ? { ...item, quantity: quantityOf.get(item.id)! } : item,
-      )
-
+  /**
+   * 발주한 술이 입고됐을 때 화면의 재고를 맞춘다.
+   * - 체험 모드: 주문 수량만큼 직접 더한다.
+   * - 로그인 모드: 수량은 데이터베이스가 입고 처리와 함께 이미 올렸다. 그 결과를 다시 불러온다.
+   */
+  async function applyReceipt(lines: OrderLine[]) {
     if (!client) {
-      setDemoItems(apply(demoItems))
+      const quantityOf = new Map(
+        quantitiesAfterReceipt(demoItems, lines).map((change) => [change.id, change.quantity]),
+      )
+      setDemoItems(
+        demoItems.map((item) =>
+          quantityOf.has(item.id) ? { ...item, quantity: quantityOf.get(item.id)! } : item,
+        ),
+      )
       return
     }
 
     try {
-      // 품목마다 요청을 보내고, 전부 끝날 때까지 기다린다
-      await Promise.all(
-        changes.map((change) => updateItem(client, change.id, { quantity: change.quantity })),
-      )
-      setDbItems((current) => apply(current ?? []))
+      setDbItems(await fetchItems(client))
       setError('')
     } catch (cause) {
-      setError(`재고 수량을 바꾸지 못했습니다: ${(cause as Error).message}`)
+      setError(`재고를 다시 불러오지 못했습니다: ${(cause as Error).message}`)
+    }
+  }
+
+  // 기본 품목을 불러온다. 품목이 하나도 없는 매장에서만 쓴다
+  async function loadDefaults() {
+    if (!client) {
+      // 지운 품목과 id가 겹치지 않게 번호를 뒤로 민다 (복구했을 때 같은 id가 둘이 되면 안 된다)
+      const offset = Math.max(0, ...demoDeleted.map((item) => item.id))
+      setDemoItems(sampleItems.map((item) => ({ ...item, id: item.id + offset })))
+      return
+    }
+
+    try {
+      setDbItems(await loadDefaultItems(client))
+      setError('')
+    } catch (cause) {
+      setError(`기본 품목을 불러오지 못했습니다: ${(cause as Error).message}`)
     }
   }
 
@@ -153,7 +174,8 @@ export function useItems(isLoggedIn: boolean) {
     error,
     add,
     update,
-    setQuantities,
+    applyReceipt,
+    loadDefaults,
     clear,
     restore,
   }

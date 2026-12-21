@@ -8,7 +8,6 @@ import {
   buildOrderLines,
   formatOrderMessage,
   pendingItemIds,
-  quantitiesAfterReceipt,
 } from '../lib/order'
 import type { ChosenQuantities, Order } from '../lib/order'
 
@@ -76,7 +75,7 @@ function OrderPage({ isLoggedIn, inventory, orderState }: Props) {
     const marked = await markReceived(order.id)
     if (!marked) return
 
-    await inventory.setQuantities(quantitiesAfterReceipt(items, order.lines))
+    await inventory.applyReceipt(order.lines)
   }
 
   return (

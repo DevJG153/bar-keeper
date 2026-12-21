@@ -58,6 +58,17 @@ export async function updateItem(
   return rowToItem(data as ItemRow)
 }
 
+/**
+ * 기본 품목을 자기 매장에 복사하고, 새로 생긴 품목을 돌려준다.
+ * 복사는 데이터베이스 함수(supabase/defaults.sql)가 한 번에 한다.
+ */
+export async function loadDefaultItems(client: SupabaseClient): Promise<Item[]> {
+  const { data, error } = await client.rpc('load_default_items')
+  if (error) throw new Error(error.message)
+
+  return (data as ItemRow[]).map(rowToItem)
+}
+
 /** 지금 보이는 품목 전부에 지운 시각을 적는다. 지운 개수를 돌려준다 */
 export async function softDeleteAllItems(client: SupabaseClient): Promise<number> {
   const { data, error } = await client

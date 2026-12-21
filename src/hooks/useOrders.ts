@@ -5,7 +5,7 @@ import type { Order, OrderLine } from '../lib/order'
 import {
   fetchOrders,
   insertOrder,
-  markOrderReceived,
+  receiveOrder,
   restoreOrder,
   softDeleteOrder,
   updateOrderLines,
@@ -117,7 +117,7 @@ export function useOrders(isLoggedIn: boolean) {
     updateLines: (id: number, lines: OrderLine[]) =>
       change(id, { lines }, (c) => updateOrderLines(c, id, lines), '발주를 수정하지 못했습니다'),
     markReceived: (id: number) =>
-      change(id, { receivedAt: now() }, (c) => markOrderReceived(c, id), '입고 처리하지 못했습니다'),
+      change(id, { receivedAt: now() }, (c) => receiveOrder(c, id), '입고 처리하지 못했습니다'),
     remove: (id: number) =>
       change(id, { deletedAt: now() }, (c) => softDeleteOrder(c, id), '발주를 삭제하지 못했습니다'),
     restore: (id: number) =>

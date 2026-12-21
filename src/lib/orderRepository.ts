@@ -63,9 +63,16 @@ export function updateOrderLines(client: SupabaseClient, id: number, lines: Orde
   return updateOrder(client, id, { lines })
 }
 
-/** 발주 한 건에 입고 시각을 적는다 */
-export function markOrderReceived(client: SupabaseClient, id: number) {
-  return updateOrder(client, id, { received_at: new Date().toISOString() })
+/**
+ * 발주 한 건을 입고 처리한다: 입고 시각을 적고, 발주한 품목의 재고 수량을 올린다.
+ * 두 가지를 데이터베이스 함수(supabase/receive.sql) 하나가 한 트랜잭션으로 처리한다.
+ * 요청을 따로 보내면 중간에 실패했을 때 "입고 완료인데 재고는 그대로"인 상태가 남기 때문이다.
+ */
+export async function receiveOrder(client: SupabaseClient, id: number): Promise<Order> {
+  const { data, error } = await client.rpc('receive_order', { p_order_id: id })
+  if (error) throw new Error(error.message)
+
+  return rowToOrder(data as OrderRow)
 }
 
 /** 발주 한 건을 지운다. 행을 없애지 않고 지운 시각만 적는다 */
