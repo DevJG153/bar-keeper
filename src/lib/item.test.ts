@@ -16,7 +16,7 @@ const make = (
   name: string,
   quantity: number,
   minQuantity: number,
-  category: Category = '칵테일용 주류',
+  category: Category = '리큐르·베이스',
   nameKo = '',
 ): Item => ({
   id,
@@ -52,14 +52,14 @@ describe('itemsToReorder', () => {
 
 describe('filterByCategory', () => {
   const items = [
-    make(1, 'Campari', 5, 2, '칵테일용 주류'),
+    make(1, 'Campari', 5, 2, '리큐르·베이스'),
     make(2, 'Test Single Malt', 3, 1, '싱글몰트 위스키'),
-    make(3, 'Midori', 1, 1, '칵테일용 주류'),
+    make(3, 'Midori', 1, 1, '리큐르·베이스'),
   ]
 
   it('고른 분류의 품목만 돌려준다', () => {
     expect(filterByCategory(items, '싱글몰트 위스키').map((item) => item.id)).toEqual([2])
-    expect(filterByCategory(items, '칵테일용 주류').map((item) => item.id)).toEqual([1, 3])
+    expect(filterByCategory(items, '리큐르·베이스').map((item) => item.id)).toEqual([1, 3])
   })
 
   it('전체를 고르면 전부 돌려준다', () => {
@@ -71,7 +71,7 @@ describe('searchItems', () => {
   const items = [
     make(1, 'Edradour 12 Cask Strength Batch 4', 2, 1, '싱글몰트 위스키', '에드라두어 12년 CS 배치 4'),
     make(2, "Jack Daniel's", 2, 1, '아메리칸 위스키', '잭다니엘'),
-    make(3, 'Campari', 2, 1, '칵테일용 주류', '캄파리'),
+    make(3, 'Campari', 2, 1, '리큐르·베이스', '캄파리'),
   ]
   const ids = (query: string) => searchItems(items, query).map((item) => item.id)
 

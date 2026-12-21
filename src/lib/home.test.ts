@@ -24,7 +24,7 @@ const keeping = (
 
 const item = (id: number, quantity: number): Item => ({
   id,
-  category: '칵테일용 주류',
+  category: '리큐르·베이스',
   name: `Item ${id}`,
   nameKo: `품목${id}`,
   unit: '병',

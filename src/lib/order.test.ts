@@ -12,7 +12,7 @@ import type { Order, OrderLine } from './order'
 
 const item = (id: number, name: string, nameKo: string, quantity: number): Item => ({
   id,
-  category: '칵테일용 주류',
+  category: '리큐르·베이스',
   name,
   nameKo,
   unit: '병',

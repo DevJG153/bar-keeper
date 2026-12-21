@@ -236,6 +236,7 @@ supabase/
   defaults.sql                         기본 품목 표와 불러오기 함수
   receive.sql                          입고 처리 함수 (발주와 재고를 한 번에)
   demo-lock.sql                        체험용 계정의 이메일·비밀번호 잠금
+  rename-category.sql                  분류 이름 변경 (이미 만든 데이터베이스용)
   seed.sql, items-seed.sql             샘플 데이터
 ```
 

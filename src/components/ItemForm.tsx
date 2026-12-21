@@ -13,7 +13,7 @@ type Props = {
 
 /** 재고 품목 등록·수정 폼. 같은 폼을 두 용도로 쓴다 */
 function ItemForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
-  const [category, setCategory] = useState<Category>(initial?.category ?? '칵테일용 주류')
+  const [category, setCategory] = useState<Category>(initial?.category ?? '리큐르·베이스')
   const [name, setName] = useState(initial?.name ?? '')
   const [nameKo, setNameKo] = useState(initial?.nameKo ?? '')
   const [unit, setUnit] = useState<Unit>(initial?.unit ?? '병')

@@ -49,5 +49,5 @@ function toUnit(value: string): Unit {
 }
 
 function toCategory(value: string): Category {
-  return (CATEGORIES as readonly string[]).includes(value) ? (value as Category) : '칵테일용 주류'
+  return (CATEGORIES as readonly string[]).includes(value) ? (value as Category) : '리큐르·베이스'
 }

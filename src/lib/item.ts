@@ -2,7 +2,7 @@
 export const UNITS = ['병', '개', 'kg', '팩', '박스'] as const
 export type Unit = (typeof UNITS)[number]
 
-// 재고 분류. 매장에서는 손님에게 내는 술(메뉴판의 구분)과 칵테일용 주류를 나눠 관리했다
+// 재고 분류. 매장에서는 손님에게 내는 술(메뉴판의 구분)과 리큐르·베이스를 나눠 관리했다
 export const CATEGORIES = [
   '싱글몰트 위스키',
   '블렌디드 위스키',
@@ -12,7 +12,7 @@ export const CATEGORIES = [
   '꼬냑',
   '데낄라',
   '맥주',
-  '칵테일용 주류',
+  '리큐르·베이스',
 ] as const
 export type Category = (typeof CATEGORIES)[number]
 

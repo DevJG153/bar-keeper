@@ -3,7 +3,7 @@ import { itemToRow, rowToItem } from './itemRow'
 
 const row = {
   id: 3,
-  category: '칵테일용 주류',
+  category: '리큐르·베이스',
   name: 'Campari',
   name_ko: '캄파리',
   unit: '병',
@@ -16,7 +16,7 @@ describe('rowToItem', () => {
   it('데이터베이스 행을 앱에서 쓰는 모양으로 바꾼다', () => {
     expect(rowToItem(row)).toEqual({
       id: 3,
-      category: '칵테일용 주류',
+      category: '리큐르·베이스',
       name: 'Campari',
       nameKo: '캄파리',
       unit: '병',
@@ -30,8 +30,8 @@ describe('rowToItem', () => {
     expect(rowToItem({ ...row, unit: '상자' }).unit).toBe('개')
   })
 
-  it('정해지지 않은 분류는 "칵테일용 주류"로 본다', () => {
-    expect(rowToItem({ ...row, category: '기타' }).category).toBe('칵테일용 주류')
+  it('정해지지 않은 분류는 "리큐르·베이스"로 본다', () => {
+    expect(rowToItem({ ...row, category: '기타' }).category).toBe('리큐르·베이스')
   })
 })
 

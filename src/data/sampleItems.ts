@@ -209,7 +209,7 @@ const entriesByCategory: Record<Category, Entry[]> = {
     ['Old Rasputin', '올드 라스푸틴'],
     ['Rochefort 8', '로슈포르 8'],
   ],
-  '칵테일용 주류': [
+  '리큐르·베이스': [
     ['Bacardi Rum', '바카디 럼'],
     ['Smirnoff Red Vodka', '스미노프 레드 보드카'],
     ['Peachtree', '피치트리'],
