@@ -7,6 +7,7 @@ import {
   parseQuantity,
   searchItems,
   sortForDisplay,
+  withoutDuplicates,
 } from './item'
 import type { Category, Item } from './item'
 
@@ -152,5 +153,32 @@ describe('parseQuantity', () => {
     expect(parseQuantity('-1')).toBeNull()
     expect(parseQuantity('열두 병')).toBeNull()
     expect(parseQuantity('1.25')).toBeNull()
+  })
+})
+
+describe('withoutDuplicates', () => {
+  it('이미 있는 품목과 이름이 같은 후보는 뺀다', () => {
+    const existing = [make(10, 'Campari', 2, 1)]
+    const candidates = [make(1, 'Campari', 0, 1), make(2, 'Kahlua', 0, 1)]
+
+    expect(withoutDuplicates(candidates, existing).map((item) => item.id)).toEqual([2])
+  })
+
+  it('후보끼리 이름이 같으면 먼저 나온 것만 남긴다', () => {
+    const candidates = [make(1, 'Kahlua', 0, 1), make(2, 'Kahlua', 5, 1), make(3, 'Midori', 0, 1)]
+
+    expect(withoutDuplicates(candidates, []).map((item) => item.id)).toEqual([1, 3])
+  })
+
+  it('앞뒤 공백과 대소문자가 달라도 같은 이름으로 본다', () => {
+    const existing = [make(10, 'Campari', 2, 1)]
+
+    expect(withoutDuplicates([make(1, ' campari ', 0, 1)], existing)).toEqual([])
+  })
+
+  it('겹치는 것이 없으면 후보를 그대로 돌려준다', () => {
+    const candidates = [make(1, 'Kahlua', 0, 1), make(2, 'Midori', 0, 1)]
+
+    expect(withoutDuplicates(candidates, [make(10, 'Campari', 2, 1)])).toEqual(candidates)
   })
 })

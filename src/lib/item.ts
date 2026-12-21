@@ -99,3 +99,22 @@ export function parseQuantity(text: string): number | null {
   if (!/^\d+(\.\d)?$/.test(text.trim())) return null
   return Number(text.trim())
 }
+
+/**
+ * 후보 품목 중에서 "이미 있는 품목과 이름이 같은 것"을 빼고 돌려준다.
+ * 후보끼리 이름이 같으면 먼저 나온 것 하나만 남긴다.
+ * 이름은 앞뒤 공백과 영문 대소문자를 무시하고 비교한다.
+ *
+ * 지운 품목을 복구할 때 쓴다. 전부 지우고 기본 품목을 불러온 뒤 복구하면
+ * 같은 품목이 두 개씩 생기기 때문이다.
+ */
+export function withoutDuplicates(candidates: Item[], existing: Item[]): Item[] {
+  const key = (item: Item) => item.name.trim().toLowerCase()
+  const seen = new Set(existing.map(key))
+
+  return candidates.filter((item) => {
+    if (seen.has(key(item))) return false
+    seen.add(key(item))
+    return true
+  })
+}
