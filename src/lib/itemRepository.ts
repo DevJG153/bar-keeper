@@ -22,15 +22,16 @@ export async function fetchItems(client: SupabaseClient): Promise<Item[]> {
   return (data as ItemRow[]).map(rowToItem)
 }
 
-/** 지운 품목이 몇 개인지 센다 (복구할 수 있는 개수) */
-export async function countDeletedItems(client: SupabaseClient): Promise<number> {
-  const { count, error } = await client
+/** 지운 품목을 최근에 지운 것부터 불러온다 */
+export async function fetchDeletedItems(client: SupabaseClient): Promise<Item[]> {
+  const { data, error } = await client
     .from(TABLE)
-    .select('id', { count: 'exact', head: true })
+    .select('*')
     .not('deleted_at', 'is', null)
+    .order('deleted_at', { ascending: false })
   if (error) throw new Error(error.message)
 
-  return count ?? 0
+  return (data as ItemRow[]).map(rowToItem)
 }
 
 /** 새 품목을 저장하고, 데이터베이스가 id를 붙인 결과를 돌려준다 */
@@ -69,24 +70,24 @@ export async function loadDefaultItems(client: SupabaseClient): Promise<Item[]> 
   return (data as ItemRow[]).map(rowToItem)
 }
 
-/** 지금 보이는 품목 전부에 지운 시각을 적는다. 지운 개수를 돌려준다 */
-export async function softDeleteAllItems(client: SupabaseClient): Promise<number> {
+/** 지금 보이는 품목 전부에 지운 시각을 적는다. 지운 품목을 돌려준다 */
+export async function softDeleteAllItems(client: SupabaseClient): Promise<Item[]> {
   const { data, error } = await client
     .from(TABLE)
     .update({ deleted_at: new Date().toISOString() })
     .is('deleted_at', null)
-    .select('id')
+    .select()
   if (error) throw new Error(error.message)
 
-  return data.length
+  return (data as ItemRow[]).map(rowToItem)
 }
 
-/** 지운 품목 전부의 지운 시각을 비워 되살린다. 되살린 품목을 돌려준다 */
-export async function restoreDeletedItems(client: SupabaseClient): Promise<Item[]> {
+/** 넘겨받은 id의 품목만 지운 시각을 비워 되살린다. 되살린 품목을 돌려준다 */
+export async function restoreItems(client: SupabaseClient, ids: number[]): Promise<Item[]> {
   const { data, error } = await client
     .from(TABLE)
     .update({ deleted_at: null })
-    .not('deleted_at', 'is', null)
+    .in('id', ids)
     .select()
   if (error) throw new Error(error.message)
 

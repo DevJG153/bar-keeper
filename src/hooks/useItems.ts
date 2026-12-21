@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { sampleItems } from '../data/sampleItems'
+import { withoutDuplicates } from '../lib/item'
 import type { Item, NewItem } from '../lib/item'
 import { quantitiesAfterReceipt } from '../lib/order'
 import type { OrderLine } from '../lib/order'
 import {
-  countDeletedItems,
+  fetchDeletedItems,
   fetchItems,
   insertItem,
   loadDefaultItems,
-  restoreDeletedItems,
+  restoreItems,
   softDeleteAllItems,
   updateItem,
 } from '../lib/itemRepository'
@@ -25,9 +26,9 @@ export function useItems(isLoggedIn: boolean) {
   const [demoItems, setDemoItems] = useState<Item[]>(sampleItems)
   const [demoDeleted, setDemoDeleted] = useState<Item[]>([])
 
-  // 로그인 모드: 보이는 품목(null이면 불러오는 중)과, 지운 품목의 개수
+  // 로그인 모드: 보이는 품목(null이면 불러오는 중)과, 지운 품목
   const [dbItems, setDbItems] = useState<Item[] | null>(null)
-  const [dbDeletedCount, setDbDeletedCount] = useState(0)
+  const [dbDeleted, setDbDeleted] = useState<Item[]>([])
 
   const [error, setError] = useState('')
 
@@ -36,11 +37,11 @@ export function useItems(isLoggedIn: boolean) {
 
     let cancelled = false
     // 두 요청을 동시에 보내고, 둘 다 끝나면 한 번에 반영한다
-    Promise.all([fetchItems(client), countDeletedItems(client)])
-      .then(([loaded, deletedCount]) => {
+    Promise.all([fetchItems(client), fetchDeletedItems(client)])
+      .then(([loaded, deleted]) => {
         if (cancelled) return
         setDbItems(loaded)
-        setDbDeletedCount(deletedCount)
+        setDbDeleted(deleted)
       })
       .catch((cause: Error) => {
         if (!cancelled) setError(`재고를 불러오지 못했습니다: ${cause.message}`)
@@ -49,10 +50,14 @@ export function useItems(isLoggedIn: boolean) {
     return () => {
       cancelled = true
       setDbItems(null)
-      setDbDeletedCount(0)
+      setDbDeleted([])
       setError('')
     }
   }, [client])
+
+  const items = client ? (dbItems ?? []) : demoItems
+  // 지운 품목 중 복구할 수 있는 것: 지금 목록에 같은 이름이 없는 품목만
+  const restorable = withoutDuplicates(client ? dbDeleted : demoDeleted, items)
 
   async function add(newItem: NewItem) {
     if (!client) {
@@ -132,8 +137,9 @@ export function useItems(isLoggedIn: boolean) {
 
   // 보이는 품목을 전부 지운다. 실제로 없애지 않고 따로 보관해 두므로 restore로 되돌릴 수 있다
   async function clear() {
+    // 방금 지운 것을 앞에 둔다. 복구할 때 이름이 같은 품목이 여럿이면 최근에 지운 것을 살리기 위해서다
     if (!client) {
-      setDemoDeleted([...demoDeleted, ...demoItems])
+      setDemoDeleted([...demoItems, ...demoDeleted])
       setDemoItems([])
       return
     }
@@ -141,25 +147,27 @@ export function useItems(isLoggedIn: boolean) {
     try {
       const deletedNow = await softDeleteAllItems(client)
       setDbItems([])
-      setDbDeletedCount((current) => current + deletedNow)
+      setDbDeleted((current) => [...deletedNow, ...current])
       setError('')
     } catch (cause) {
       setError(`지우지 못했습니다: ${(cause as Error).message}`)
     }
   }
 
-  // 지운 품목을 전부 되살린다
+  // 지운 품목을 되살린다. 지금 목록에 같은 이름이 있는 품목은 건너뛴다 (같은 품목이 두 개가 되지 않게)
   async function restore() {
+    const restorableIds = new Set(restorable.map((item) => item.id))
+
     if (!client) {
-      setDemoItems([...demoItems, ...demoDeleted])
-      setDemoDeleted([])
+      setDemoItems([...demoItems, ...restorable])
+      setDemoDeleted(demoDeleted.filter((item) => !restorableIds.has(item.id)))
       return
     }
 
     try {
-      const restored = await restoreDeletedItems(client)
+      const restored = await restoreItems(client, [...restorableIds])
       setDbItems((current) => [...(current ?? []), ...restored])
-      setDbDeletedCount(0)
+      setDbDeleted((current) => current.filter((item) => !restorableIds.has(item.id)))
       setError('')
     } catch (cause) {
       setError(`복구하지 못했습니다: ${(cause as Error).message}`)
@@ -167,9 +175,9 @@ export function useItems(isLoggedIn: boolean) {
   }
 
   return {
-    items: client ? (dbItems ?? []) : demoItems,
+    items,
     // 복구할 수 있는 품목 수
-    deletedCount: client ? dbDeletedCount : demoDeleted.length,
+    deletedCount: restorable.length,
     loading: client !== null && dbItems === null && error === '',
     error,
     add,
