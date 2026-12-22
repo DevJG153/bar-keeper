@@ -32,6 +32,9 @@
 
 body {
   margin: 0;
+  /* 한글이 단어 중간에서 줄바꿈되지 않게 한다. 띄어쓰기 없는 긴 글자는 넘치지 않게 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 모바일 우선: 기본은 한 줄, 화면이 넓어지면 목록이 여러 칸으로 늘어난다 */
