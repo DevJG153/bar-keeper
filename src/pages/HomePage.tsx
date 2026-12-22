@@ -91,7 +91,8 @@ function HomePage({
                 <span className={`badge badge-${status}`}>{status}</span>
                 <span className="home-card-main">{keeping.liquor}</span>
                 <span className="home-card-sub">
-                  {keeping.customerName} · {keeping.location}
+                  {keeping.customerName}
+                  {keeping.location && ` · 위치 ${keeping.location}`}
                 </span>
               </li>
             ))}

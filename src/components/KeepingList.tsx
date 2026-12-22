@@ -30,7 +30,10 @@ function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Prop
           <li key={keeping.id} className="keeping-item">
             <div className="keeping-head">
               <span className={`badge badge-${label}`}>{label}</span>
-              <span className="keeping-location">{keeping.location}</span>
+              {/* 'D-1' 같은 위치가 만료까지 남은 날짜로 읽히지 않게 앞에 '위치'를 붙인다 */}
+              {keeping.location && (
+                <span className="keeping-location">위치 {keeping.location}</span>
+              )}
             </div>
 
             <strong className="keeping-liquor">{keeping.liquor}</strong>
