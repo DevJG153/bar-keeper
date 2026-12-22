@@ -7,6 +7,7 @@ import {
   parseQuantity,
   searchItems,
   sortForDisplay,
+  suggestLiquors,
   withoutDuplicates,
 } from './item'
 import type { Category, Item } from './item'
@@ -64,6 +65,38 @@ describe('filterByCategory', () => {
 
   it('전체를 고르면 전부 돌려준다', () => {
     expect(filterByCategory(items, '전체')).toHaveLength(3)
+  })
+})
+
+describe('suggestLiquors', () => {
+  const items = [
+    make(1, 'Glenfiddich 12', 2, 1, '싱글몰트 위스키', '글렌피딕 12년'),
+    make(2, 'Balvenie 12', 2, 1, '싱글몰트 위스키', '발베니 12년'),
+    make(3, 'The Glenlivet 12', 2, 1, '싱글몰트 위스키', '더 글렌리벳 12년'),
+    make(4, 'Hennessy V.S.O.P', 2, 1, '꼬냑', '헤네시 V.S.O.P'),
+    { ...make(5, 'Lemon', 2, 1, '리큐르·베이스', '레몬'), unit: '개' as const },
+  ]
+  const ids = (query: string) => suggestLiquors(items, query).map((item) => item.id)
+
+  it('초성, 한글 일부, 영문 일부로 찾는다', () => {
+    expect(ids('ㅂㅂㄴ')).toEqual([2])
+    expect(ids('피딕')).toEqual([1])
+    expect(ids('henn')).toEqual([4])
+  })
+
+  it('검색어로 시작하는 술을 먼저 놓는다', () => {
+    expect(ids('글렌')).toEqual([1, 3])
+    expect(suggestLiquors([...items].reverse(), '글렌').map((item) => item.id)).toEqual([1, 3])
+  })
+
+  it('분류 이름으로도 찾는다', () => {
+    expect(ids('싱글몰트')).toEqual([1, 2, 3])
+    expect(ids('꼬냑')).toEqual([4])
+  })
+
+  it('검색어가 없거나 병으로 세지 않는 품목이면 보여주지 않는다', () => {
+    expect(ids(' ')).toEqual([])
+    expect(ids('레몬')).toEqual([])
   })
 })
 

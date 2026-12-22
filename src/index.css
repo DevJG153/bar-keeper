@@ -610,6 +610,57 @@ summary {
   box-shadow: 0 0 0 1px var(--text);
 }
 
+/* 주류 입력 칸과 그 아래에 펼쳐지는 술 목록 */
+.liquor-field label {
+  margin-bottom: 4px;
+}
+
+.form .liquor-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.liquor-options {
+  max-height: 264px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background: var(--stone-light);
+  border: 1px solid var(--control-line);
+  border-top: none;
+}
+
+.liquor-options li {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.liquor-options li + li {
+  border-top: 1px solid var(--line);
+}
+
+.liquor-options li:hover,
+.liquor-options li[aria-selected='true'] {
+  --muted: #aaa79b;
+
+  color: var(--cream);
+  background: var(--dark);
+}
+
+.liquor-options small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.liquor-hint {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .form-error {
   margin-bottom: 12px;
   font-size: 14px;

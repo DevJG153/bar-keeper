@@ -2,14 +2,18 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { calcExpiryDate, isValidDateString } from '../lib/keeping'
 import type { NewKeeping } from '../lib/keeping'
+import type { Item } from '../lib/item'
+import LiquorInput from './LiquorInput'
 
 type Props = {
   today: string
+  // 주류를 적을 때 추천할 재고 목록
+  items: Item[]
   onAdd: (keeping: NewKeeping) => void
 }
 
 /** 키핑 보틀 등록 폼 */
-function KeepingForm({ today, onAdd }: Props) {
+function KeepingForm({ today, items, onAdd }: Props) {
   // 입력 칸마다 "화면이 기억하는 값"을 하나씩 둔다
   const [customerName, setCustomerName] = useState('')
   const [phoneLast4, setPhoneLast4] = useState('')
@@ -30,7 +34,7 @@ function KeepingForm({ today, onAdd }: Props) {
     event.preventDefault() // 폼 제출 시 페이지가 새로고침되는 기본 동작을 막는다
 
     if (!customerName.trim() || !liquor.trim()) {
-      setError('손님 이름과 술 종류는 꼭 입력해야 합니다.')
+      setError('손님 이름과 주류는 꼭 입력해야 합니다.')
       return
     }
     if (!isValidDateString(keptOn) || !isValidDateString(expiresOn)) {
@@ -79,10 +83,7 @@ function KeepingForm({ today, onAdd }: Props) {
           maxLength={4}
         />
       </label>
-      <label>
-        술 종류
-        <input value={liquor} onChange={(e) => setLiquor(e.target.value)} />
-      </label>
+      <LiquorInput value={liquor} onChange={setLiquor} items={items} />
       <label>
         키핑일
         <input

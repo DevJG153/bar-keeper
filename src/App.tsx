@@ -89,7 +89,11 @@ function App() {
               />
             </div>
             <div hidden={showLoginPage || section !== '키핑'}>
-              <KeepingPage isLoggedIn={isLoggedIn} keepingState={keepingState} />
+              <KeepingPage
+                isLoggedIn={isLoggedIn}
+                keepingState={keepingState}
+                items={inventory.items}
+              />
             </div>
             <div hidden={showLoginPage || section !== '재고'}>
               <InventoryPage

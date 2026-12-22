@@ -2,19 +2,22 @@ import { useState } from 'react'
 import KeepingForm from '../components/KeepingForm'
 import KeepingList from '../components/KeepingList'
 import type { KeepingState } from '../hooks/useKeepings'
+import type { Item } from '../lib/item'
 import { isStored, searchByCustomer, todayString } from '../lib/keeping'
 
 type Props = {
   isLoggedIn: boolean
   // 키핑 데이터는 App이 한 번만 불러와서 홈과 키핑 페이지에 함께 넘겨준다
   keepingState: KeepingState
+  // 등록할 때 주류 이름을 추천하는 데 쓴다
+  items: Item[]
 }
 
 // 목록 화면 안의 탭
 type Tab = '보관 중' | '지난 기록'
 
 /** 키핑 페이지: 등록, 이름 검색, 상태 표시, 소진·폐기 처리와 취소 */
-function KeepingPage({ isLoggedIn, keepingState }: Props) {
+function KeepingPage({ isLoggedIn, keepingState, items }: Props) {
   const today = todayString()
   const { keepings, loading, error, add, setClosedAs } = keepingState
 
@@ -79,7 +82,7 @@ function KeepingPage({ isLoggedIn, keepingState }: Props) {
         <>
           <details className="form-toggle">
             <summary className="btn btn-primary">+ 키핑 등록</summary>
-            <KeepingForm today={today} onAdd={add} />
+            <KeepingForm today={today} items={items} onAdd={add} />
           </details>
 
           {isSearching && <p className="result-count">검색 결과 {shownStored.length}병</p>}

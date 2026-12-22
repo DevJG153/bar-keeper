@@ -1,3 +1,5 @@
+import { findHangul } from './hangul'
+
 // 재고를 세는 단위. 주류는 병, 식자재는 개·kg·팩·박스로 센다
 export const UNITS = ['병', '개', 'kg', '팩', '박스'] as const
 export type Unit = (typeof UNITS)[number]
@@ -53,15 +55,43 @@ function normalize(text: string): string {
 
 /**
  * 영문 이름이나 한글 이름에 검색어가 들어 있는 품목만 돌려준다.
- * 이름의 일부만 입력해도 찾는다. 검색어가 비어 있으면 전부 돌려준다.
+ * 이름의 일부나 초성만 입력해도 찾는다. 검색어가 비어 있으면 전부 돌려준다.
  */
 export function searchItems(items: Item[], query: string): Item[] {
   const keyword = normalize(query)
   if (keyword === '') return items
 
-  return items.filter(
-    (item) => normalize(item.name).includes(keyword) || normalize(item.nameKo).includes(keyword),
-  )
+  return items.filter((item) => nameIndex(item, keyword) >= 0)
+}
+
+/** 영문이나 한글 이름에서 검색어가 시작하는 가장 앞자리. 없으면 -1 */
+function nameIndex(item: Item, keyword: string): number {
+  const found = [item.name, item.nameKo]
+    .map((name) => findHangul(normalize(name), keyword))
+    .filter((index) => index >= 0)
+  return found.length > 0 ? Math.min(...found) : -1
+}
+
+/**
+ * 키핑을 등록할 때 보여줄 술 목록. 병으로 세는 품목에서만 찾는다.
+ * 검색어로 시작하는 술, 이름 중간에 들어 있는 술, 분류('싱글몰트')만 맞는 술 순서로 놓는다.
+ */
+export function suggestLiquors(items: Item[], query: string): Item[] {
+  const keyword = normalize(query)
+  if (keyword === '') return []
+
+  const rank = (item: Item) => {
+    const index = nameIndex(item, keyword)
+    if (index >= 0) return index === 0 ? 0 : 1
+    return findHangul(normalize(item.category), keyword) >= 0 ? 2 : 3
+  }
+
+  return items
+    .filter((item) => item.unit === '병')
+    .map((item) => ({ item, rank: rank(item) }))
+    .filter((entry) => entry.rank < 3)
+    .sort((a, b) => a.rank - b.rank)
+    .map((entry) => entry.item)
 }
 
 /** 발주가 필요한 품목만 골라 돌려준다 */
