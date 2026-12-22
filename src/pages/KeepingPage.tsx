@@ -31,9 +31,9 @@ function KeepingPage({ isLoggedIn, keepingState }: Props) {
 
   return (
     <>
-      <section className="hero">
+      <section className="page-head">
         <h1>키핑 보틀</h1>
-        <p className="hero-sub">
+        <p className="page-sub">
           보관 중 {stored.length}병 · 지난 기록 {closed.length}병
         </p>
         <p className="notice">
@@ -49,14 +49,14 @@ function KeepingPage({ isLoggedIn, keepingState }: Props) {
         <nav className="tabs">
           <button
             type="button"
-            className={tab === '보관 중' ? 'tab tab-stored tab-active' : 'tab tab-stored'}
+            className={tab === '보관 중' ? 'tab tab-active' : 'tab'}
             onClick={() => setTab('보관 중')}
           >
             보관 중 {stored.length}
           </button>
           <button
             type="button"
-            className={tab === '지난 기록' ? 'tab tab-closed tab-active' : 'tab tab-closed'}
+            className={tab === '지난 기록' ? 'tab tab-active' : 'tab'}
             onClick={() => setTab('지난 기록')}
           >
             지난 기록 {closed.length}

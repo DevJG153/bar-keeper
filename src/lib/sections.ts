@@ -3,5 +3,5 @@
 export const SECTIONS = ['키핑', '재고', '발주'] as const
 export type Section = (typeof SECTIONS)[number]
 
-// 지금 보고 있는 페이지. 홈은 메뉴에 없고, 앱 이름을 누르면 간다
+// 지금 보고 있는 페이지. 홈은 메뉴 맨 앞에 "오늘"로 보이고, 앱 이름을 눌러도 간다
 export type Page = '홈' | Section

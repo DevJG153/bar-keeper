@@ -30,12 +30,10 @@ function OrderCard({ order, items, onSave, onReceive, onDelete }: Props) {
   }
 
   return (
-    <li className={draft ? 'keeping-item order-card-editing' : 'keeping-item'}>
-      <div className="keeping-head">
-        <span className={received ? 'badge badge-정상' : 'badge badge-임박'}>
-          {received ? '입고 완료' : '입고 대기'}
-        </span>
-        <span className="keeping-location">{formatDateTime(order.createdAt)}</span>
+    <li className={draft ? 'label order-card-editing' : 'label'}>
+      <div className="label-head">
+        <strong>{received ? '입고 완료' : '입고 대기'}</strong>
+        <span>{formatDateTime(order.createdAt)}</span>
       </div>
 
       {draft ? (
@@ -53,7 +51,7 @@ function OrderCard({ order, items, onSave, onReceive, onDelete }: Props) {
               품목이 하나도 없습니다. 발주 자체를 없애려면 취소한 뒤 삭제를 눌러 주세요.
             </p>
           )}
-          <div className="keeping-actions">
+          <div className="label-actions">
             <button
               type="button"
               className="btn btn-primary"
@@ -71,16 +69,9 @@ function OrderCard({ order, items, onSave, onReceive, onDelete }: Props) {
         <>
           <pre className="order-message">{formatOrderMessage(order.lines)}</pre>
 
-          {received && (
-            <dl className="keeping-meta">
-              <div>
-                <dt>입고</dt>
-                <dd>{formatDateTime(order.receivedAt!)}</dd>
-              </div>
-            </dl>
-          )}
+          {received && <p className="label-note">{formatDateTime(order.receivedAt!)} 입고</p>}
 
-          <div className="keeping-actions">
+          <div className="label-actions">
             {/* 입고가 끝난 발주는 이미 재고에 반영됐으므로 수정할 수 없다 */}
             {!received && (
               <>

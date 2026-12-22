@@ -3,7 +3,7 @@ import type { Inventory } from '../hooks/useItems'
 import type { KeepingState } from '../hooks/useKeepings'
 import type { OrderState } from '../hooks/useOrders'
 import { formatDateLabel, summarize } from '../lib/home'
-import { todayString } from '../lib/keeping'
+import { formatDaysLeft, todayString } from '../lib/keeping'
 import { displayName } from '../lib/order'
 
 type Props = {
@@ -41,17 +41,17 @@ function HomePage({
 
   // 만료된 병을 먼저, 그다음 임박한 병을 보여준다
   const bottles = [
-    ...summary.expired.map((keeping) => ({ keeping, status: '만료' })),
-    ...summary.expiringSoon.map((keeping) => ({ keeping, status: '임박' })),
+    ...summary.expired.map((keeping) => ({ keeping, isExpired: true })),
+    ...summary.expiringSoon.map((keeping) => ({ keeping, isExpired: false })),
   ]
   const reorderCount = summary.reorderItems.length
   const hasOrderWork = summary.pendingOrderCount > 0 || summary.notOrderedCount > 0
 
   return (
     <>
-      <section className="hero">
+      <section className="page-head">
         <h1>오늘 할 일</h1>
-        <p className="hero-sub">{formatDateLabel(today)}</p>
+        <p className="page-sub">{formatDateLabel(today)}</p>
         {/* 어느 매장 계정의 데이터를 보고 있는지 알 수 있게 이메일을 보여준다 */}
         {isLoggedIn && accountEmail && (
           <p className="notice">
@@ -86,13 +86,17 @@ function HomePage({
             quiet={bottles.length === 0}
             onClick={onOpenKeeping}
           >
-            {bottles.slice(0, PREVIEW_COUNT).map(({ keeping, status }) => (
+            {bottles.slice(0, PREVIEW_COUNT).map(({ keeping, isExpired }) => (
               <li key={keeping.id}>
-                <span className={`badge badge-${status}`}>{status}</span>
-                <span className="home-card-main">{keeping.liquor}</span>
-                <span className="home-card-sub">
-                  {keeping.customerName}
-                  {keeping.location && ` · 위치 ${keeping.location}`}
+                <span className="home-card-main">
+                  {keeping.liquor}
+                  <span className="home-card-sub">
+                    {keeping.customerName}
+                    {keeping.location && ` · 위치 ${keeping.location}`}
+                  </span>
+                </span>
+                <span className={isExpired ? 'home-card-side home-card-side-urgent' : 'home-card-side'}>
+                  {formatDaysLeft(keeping.expiresOn, today)}
                 </span>
               </li>
             ))}
@@ -109,7 +113,7 @@ function HomePage({
             {summary.reorderItems.slice(0, PREVIEW_COUNT).map((item) => (
               <li key={item.id}>
                 <span className="home-card-main">{displayName(item)}</span>
-                <span className="home-card-sub">
+                <span className="home-card-side">
                   {item.quantity}
                   {item.unit} 남음
                 </span>
@@ -122,13 +126,20 @@ function HomePage({
             title="발주"
             headline={
               hasOrderWork
-                ? `입고 대기 ${summary.pendingOrderCount}건 · 아직 발주하지 않은 품목 ${summary.notOrderedCount}개`
+                ? `입고 대기 ${summary.pendingOrderCount}건`
                 : '기다리는 발주도, 새로 발주할 품목도 없습니다'
             }
             urgent={false}
             quiet={!hasOrderWork}
             onClick={onOpenOrder}
-          />
+          >
+            {summary.notOrderedCount > 0 && (
+              <li>
+                <span className="home-card-main">아직 발주하지 않은 품목</span>
+                <span className="home-card-side">{summary.notOrderedCount}개</span>
+              </li>
+            )}
+          </HomeCard>
         </div>
       )}
     </>
@@ -138,7 +149,7 @@ function HomePage({
 type CardProps = {
   title: string
   headline: string
-  urgent: boolean // 바로 처리할 일이 있으면 빨간 점을 붙인다
+  urgent: boolean // 바로 처리할 일이 있으면 빨간 글자로 보여준다
   quiet: boolean // 할 일이 없으면 흐리게 보여준다
   onClick: () => void
   children?: ReactNode
@@ -155,7 +166,7 @@ function HomeCard({ title, headline, urgent, quiet, onClick, children }: CardPro
       <span className="home-card-title">{title}</span>
       <span className="home-card-headline">{headline}</span>
       {children && <ul className="home-card-list">{children}</ul>}
-      <span className="home-card-go">{title} 페이지로 →</span>
+      <span className="home-card-go">{title} 전체 보기</span>
     </button>
   )
 }

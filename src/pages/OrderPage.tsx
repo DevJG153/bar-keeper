@@ -80,9 +80,9 @@ function OrderPage({ isLoggedIn, inventory, orderState }: Props) {
 
   return (
     <>
-      <section className="hero">
+      <section className="page-head">
         <h1>발주</h1>
-        <p className="hero-sub">
+        <p className="page-sub">
           담긴 품목 {lines.length}개 · 입고 대기 {pendingOrders.length}건
         </p>
         <p className="notice">
@@ -117,7 +117,7 @@ function OrderPage({ isLoggedIn, inventory, orderState }: Props) {
         ) : (
           <>
             <h3>보낼 메시지</h3>
-            <pre className="order-message">{message}</pre>
+            <pre className="order-message order-message-draft">{message}</pre>
 
             <div className="order-actions">
               <button type="button" className="btn btn-large" onClick={handleCopy}>
@@ -145,7 +145,7 @@ function OrderPage({ isLoggedIn, inventory, orderState }: Props) {
         {loading && <p className="empty">발주 내역을 불러오는 중입니다...</p>}
         {!loading && orders.length === 0 && <p className="empty">저장한 발주가 없습니다.</p>}
 
-        <ul className="keeping-list">
+        <ul className="label-list">
           {orders.map((order) => (
             <OrderCard
               key={order.id}
@@ -162,15 +162,15 @@ function OrderPage({ isLoggedIn, inventory, orderState }: Props) {
         {deletedOrders.length > 0 && (
           <details className="deleted-orders">
             <summary>삭제한 발주 {deletedOrders.length}건</summary>
-            <ul className="keeping-list">
+            <ul className="label-list">
               {deletedOrders.map((order) => (
-                <li key={order.id} className="keeping-item">
-                  <div className="keeping-head">
-                    <span className="badge badge-만료">삭제됨</span>
-                    <span className="keeping-location">{formatDateTime(order.createdAt)}</span>
+                <li key={order.id} className="label">
+                  <div className="label-head">
+                    <strong>삭제됨</strong>
+                    <span>{formatDateTime(order.createdAt)}</span>
                   </div>
                   <pre className="order-message">{formatOrderMessage(order.lines)}</pre>
-                  <div className="keeping-actions">
+                  <div className="label-actions">
                     <button type="button" className="btn" onClick={() => restore(order.id)}>
                       복구
                     </button>

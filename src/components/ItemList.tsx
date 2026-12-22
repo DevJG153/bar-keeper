@@ -19,14 +19,14 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
   }
 
   return (
-    <ul className="keeping-list">
+    <ul className="label-list">
       {sortForDisplay(items).map((item) => {
         const reorder = needsReorder(item)
 
         // 수정 중인 품목은 카드 대신 폼을 보여준다
         if (editingId === item.id) {
           return (
-            <li key={item.id} className="keeping-item">
+            <li key={item.id} className="label">
               <ItemForm
                 initial={item}
                 submitLabel="저장"
@@ -41,18 +41,30 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
         }
 
         return (
-          <li key={item.id} className="keeping-item">
-            <div className="keeping-head">
-              <span className={reorder ? 'badge badge-만료' : 'badge badge-정상'}>
-                {reorder ? '발주 필요' : '충분'}
-              </span>
-              <span className="keeping-location">{item.category}</span>
+          <li key={item.id} className="label">
+            <div className="label-body">
+              <div className="label-main">
+                <strong className="label-name">{item.name}</strong>
+                {item.nameKo && <span className="label-line">{item.nameKo}</span>}
+                <span className="label-line">{item.category}</span>
+              </div>
+
+              <div className={reorder ? 'label-side label-side-urgent' : 'label-side'}>
+                <span>재고</span>
+                <span className="label-figure">
+                  {item.quantity}
+                  <small>{item.unit}</small>
+                </span>
+                <span>{reorder ? '발주 필요' : '충분'}</span>
+              </div>
             </div>
 
-            <strong className="keeping-liquor">{item.name}</strong>
-            {item.nameKo && <span className="item-name-ko">{item.nameKo}</span>}
+            <p className="label-note">
+              {item.minQuantity}
+              {item.unit} 이하이면 발주{item.supplier && ` · ${item.supplier}`}
+            </p>
 
-            <div className="stepper">
+            <div className="label-actions">
               <button
                 type="button"
                 className="btn stepper-button"
@@ -61,10 +73,6 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
               >
                 −
               </button>
-              <span className="stepper-value">
-                {item.quantity}
-                <small>{item.unit}</small>
-              </span>
               <button
                 type="button"
                 className="btn stepper-button"
@@ -73,23 +81,6 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
               >
                 +
               </button>
-            </div>
-
-            <dl className="keeping-meta">
-              <div>
-                <dt>기준 수량</dt>
-                <dd>
-                  {item.minQuantity}
-                  {item.unit} 이하이면 발주
-                </dd>
-              </div>
-              <div>
-                <dt>공급처</dt>
-                <dd>{item.supplier || '-'}</dd>
-              </div>
-            </dl>
-
-            <div className="keeping-actions">
               <button type="button" className="btn" onClick={() => setEditingId(item.id)}>
                 수정
               </button>

@@ -86,7 +86,7 @@ function LoginPage({ onBack }: Props) {
   return (
     <section className="login-page">
       <h1>{mode}</h1>
-      <p className="hero-sub">
+      <p className="page-sub">
         {isSignup
           ? '매장마다 계정을 따로 만듭니다. 내 매장의 데이터는 내 계정에서만 보입니다'
           : '매장 계정으로 로그인하면 기록이 저장됩니다'}

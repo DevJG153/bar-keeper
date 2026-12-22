@@ -55,9 +55,9 @@ function InventoryPage({ isLoggedIn, inventory, startWithReorderOnly }: Props) {
 
   return (
     <>
-      <section className="hero">
+      <section className="page-head">
         <h1>재고</h1>
-        <p className="hero-sub">
+        <p className="page-sub">
           발주 필요 {reorderCount}개 · 전체 {items.length}개
         </p>
         <p className="notice">
@@ -74,7 +74,7 @@ function InventoryPage({ isLoggedIn, inventory, startWithReorderOnly }: Props) {
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="품목 이름 검색 (한글·영문, 일부만 입력해도 됩니다)"
+        placeholder="품목 이름 검색 (한글·영문)"
         aria-label="품목 이름 검색"
       />
 
@@ -84,7 +84,7 @@ function InventoryPage({ isLoggedIn, inventory, startWithReorderOnly }: Props) {
             <button
               key={name}
               type="button"
-              className={category === name ? 'tab tab-stored tab-active' : 'tab tab-stored'}
+              className={category === name ? 'tab tab-active' : 'tab'}
               onClick={() => setCategory(name)}
             >
               {name} {filterByCategory(found, name).length}
