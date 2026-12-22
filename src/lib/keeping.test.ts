@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   calcExpiryDate,
+  formatDaysLeft,
+  formatShortDate,
   getKeepingStatus,
   isStored,
   isValidDateString,
@@ -126,5 +128,21 @@ describe('calcExpiryDate', () => {
   it('윤년 2월은 29일로 맞춘다', () => {
     // 2028년은 윤년
     expect(calcExpiryDate('2027-12-31')).toBe('2028-02-29')
+  })
+})
+
+describe('라벨에 적는 기한', () => {
+  it('남은 날, 당일, 지난 날을 구분해 적는다', () => {
+    expect(formatDaysLeft('2026-12-26', '2026-12-22')).toBe('4일 남음')
+    expect(formatDaysLeft('2026-12-22', '2026-12-22')).toBe('오늘까지')
+    expect(formatDaysLeft('2026-12-13', '2026-12-22')).toBe('9일 지남')
+  })
+
+  it('해가 바뀌어도 날짜 수를 맞게 센다', () => {
+    expect(formatDaysLeft('2027-01-02', '2026-12-30')).toBe('3일 남음')
+  })
+
+  it('월과 일만 짧게 적는다', () => {
+    expect(formatShortDate('2027-02-08')).toBe('02.08')
   })
 })

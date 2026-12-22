@@ -95,6 +95,19 @@ export function getKeepingStatus(expiryDate: string, today: string): KeepingStat
   return '정상'
 }
 
+/** 기한까지 남은 날을 화면에 보여줄 글로 바꾼다. 예: '4일 남음', '오늘까지', '9일 지남' */
+export function formatDaysLeft(expiryDate: string, today: string): string {
+  const daysLeft = daysBetween(today, expiryDate)
+
+  if (daysLeft === 0) return '오늘까지'
+  return daysLeft > 0 ? `${daysLeft}일 남음` : `${-daysLeft}일 지남`
+}
+
+/** 'YYYY-MM-DD'를 라벨에 크게 적을 짧은 날짜로 바꾼다. 예: '2026-12-13' → '12.13' */
+export function formatShortDate(date: string): string {
+  return date.slice(5).replace('-', '.')
+}
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000 // 하루를 밀리초로
 
 /**
