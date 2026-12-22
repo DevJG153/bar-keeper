@@ -131,7 +131,7 @@ describe('calcExpiryDate', () => {
   })
 })
 
-describe('라벨에 적는 기한', () => {
+describe('목록에 적는 기한', () => {
   it('남은 날, 당일, 지난 날을 구분해 적는다', () => {
     expect(formatDaysLeft('2026-12-26', '2026-12-22')).toBe('4일 남음')
     expect(formatDaysLeft('2026-12-22', '2026-12-22')).toBe('오늘까지')

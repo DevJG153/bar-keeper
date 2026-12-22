@@ -1,59 +1,69 @@
 /*
-  디자인 방향: 병에 붙이는 라벨.
-  술병 같은 짙은 녹색 바탕에 밝은 라벨을 얹고, 라벨 오른쪽에 기한이나 수량을 크게 적는다.
-  빨간색은 기한이 지난 병, 발주가 필요한 품목처럼 바로 처리할 것에만 쓴다.
+  디자인 방향: 조명을 낮춘 바.
+  흰색은 어두운 매장에서 눈이 부셔서 쓰지 않는다. 밝은 면은 회녹색 돌 색, 어두운 면은 짙은 갈색이다.
+  목록은 줄로만 나누고, 기한이 지난 병처럼 바로 처리할 것만 어두운 블록으로 눈에 띄게 한다.
+  (land-book.com에 소개된 칵테일 바 MALOOT의 색과 목록 강조 방식을 참고했다)
 
   글자와 선의 색은 "지금 어떤 바탕 위에 있는지"에 따라 달라진다.
   바탕마다 같은 이름의 변수를 다시 정해 두면, 버튼 같은 부품은 바탕을 몰라도 알맞은 색이 된다.
 */
 :root {
-  --glass: #17211d;
-  --paper: #f4f4f0;
-  --ink: #1b1f1d;
+  --stone: #a9aa9d;
+  --stone-light: #bbbcb0;
+  --dark: #1a120d;
+  --cream: #dcd8cb;
+  --rust: #6c1f06;
 
-  /* 녹색 바탕 위 */
-  --text: #f1f3ef;
-  --muted: #b9c4be;
-  --line: #3c4a44;
-  --control-line: #7d8f86;
-  --urgent: #ff9c96;
-  --button: var(--paper);
-  --button-text: var(--ink);
+  /* 돌 색 바탕 위 */
+  --text: var(--dark);
+  --muted: #3b3831;
+  --line: #85867a;
+  --control-line: #55534a;
+  --urgent: var(--rust);
+  --button: var(--dark);
+  --button-text: var(--cream);
+
+  --sans: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --serif: 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
 
   --nav-height: 60px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  color-scheme: dark;
-  font-family:
-    'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color-scheme: light;
+  font-family: var(--sans);
   font-size: 16px;
   line-height: 1.5;
   color: var(--text);
-  background: var(--glass);
+  background: var(--stone);
   -webkit-font-smoothing: antialiased;
 }
 
-/* 라벨(밝은 종이) 위 */
-.label,
-.home-card,
-.dialog,
-.order-lines,
-.order-candidates,
-.order-message-draft,
-.form-toggle > .form,
-.login-page .form {
-  --text: var(--ink);
-  --muted: #555c58;
-  --line: #a9afab;
-  --control-line: #7b837f;
-  --urgent: #b3262d;
-  --button: var(--glass);
-  --button-text: #ffffff;
+/* 어두운 바탕 위: 머리말, 메뉴, 바로 처리할 것 */
+.site-header,
+.page-head,
+.header-nav,
+.label-urgent,
+.home-card-urgent {
+  --text: var(--cream);
+  --muted: #aaa79b;
+  --line: #4a3f37;
+  --control-line: #7b7166;
+  --urgent: #ec9a63;
+  --button: var(--stone);
+  --button-text: var(--dark);
 
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--text);
-  background: var(--paper);
-  border-radius: 3px;
+  background: var(--dark);
+}
+
+/*
+  머리말의 어두운 바탕을 화면 양끝까지 늘린다. 옆으로 넘치는 스크롤은 생기지 않는다.
+  clip-path로 자르면 머리말 안에 있는 아래쪽 메뉴까지 잘려서 border-image를 쓴다
+*/
+.site-header,
+.page-head {
+  border-image: conic-gradient(var(--dark) 0 0) fill 0 / 0 / 0 100vw;
 }
 
 * {
@@ -76,8 +86,10 @@ main {
 
 h1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
@@ -141,7 +153,6 @@ summary {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding-bottom: var(--safe-bottom);
-  background: var(--glass);
   border-top: 1px solid var(--line);
 }
 
@@ -168,7 +179,9 @@ summary {
 
 /* ───── 페이지 제목 ───── */
 .page-head {
-  padding: 12px 0 20px;
+  /* 머리말과 사이에 실금이 보이지 않게 1px 겹친다 */
+  margin: -1px 0 16px;
+  padding: 16px 0 24px;
 }
 
 .page-sub {
@@ -206,7 +219,6 @@ summary {
   white-space: nowrap;
   background: transparent;
   border: 1px solid var(--control-line);
-  border-radius: 3px;
   cursor: pointer;
 }
 
@@ -237,9 +249,9 @@ summary {
 }
 
 .btn-danger {
-  color: #ffffff;
-  background: #b3262d;
-  border-color: #b3262d;
+  color: var(--cream);
+  background: var(--rust);
+  border-color: var(--rust);
 }
 
 /* ───── 탭과 검색 ───── */
@@ -323,11 +335,11 @@ summary {
   color: var(--muted);
 }
 
-/* ───── 라벨: 키핑, 재고, 발주 내역이 함께 쓴다 ───── */
+/* ───── 목록의 한 칸: 키핑, 재고, 발주 내역이 함께 쓴다 ───── */
 .label-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 10px;
+  gap: 8px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -337,6 +349,12 @@ summary {
   display: flex;
   flex-direction: column;
   padding: 14px;
+  border-top: 1px solid var(--control-line);
+}
+
+/* 기한이 지난 병, 발주가 필요한 품목 */
+.label-urgent {
+  border-top-color: var(--dark);
 }
 
 .label-body {
@@ -362,7 +380,7 @@ summary {
   color: var(--muted);
 }
 
-/* 라벨 오른쪽 칸. 기한이나 수량을 크게 적는다 */
+/* 오른쪽 칸. 기한이나 수량을 크게 적는다 */
 .label-side {
   display: flex;
   flex-direction: column;
@@ -371,10 +389,9 @@ summary {
   padding-left: 12px;
   font-size: 14px;
   text-align: right;
-  border-left: 1px dashed var(--line);
 }
 
-.label-side-urgent {
+.label-urgent .label-side {
   font-weight: 500;
   color: var(--urgent);
 }
@@ -398,7 +415,7 @@ summary {
   color: var(--muted);
 }
 
-/* 한 줄에 놓인 라벨끼리 높이가 달라도 버튼은 맨 아래에 맞춘다 */
+/* 한 줄에 놓인 칸끼리 높이가 달라도 버튼은 맨 아래에 맞춘다 */
 .label-actions {
   display: flex;
   gap: 8px;
@@ -419,7 +436,7 @@ summary {
   font-size: 22px;
 }
 
-/* 발주 라벨의 윗줄: 상태와 발주한 시각 */
+/* 발주 내역의 윗줄: 상태와 발주한 시각 */
 .label-head {
   display: flex;
   flex-wrap: wrap;
@@ -428,7 +445,6 @@ summary {
   padding-bottom: 8px;
   font-size: 14px;
   color: var(--muted);
-  border-bottom: 1px dashed var(--line);
 }
 
 .label-head strong {
@@ -442,15 +458,14 @@ summary {
   padding: 40px 16px;
   text-align: center;
   color: var(--muted);
-  border: 1px dashed var(--control-line);
-  border-radius: 3px;
+  border: 1px solid var(--line);
 }
 
 /* ───── 홈 ───── */
 .home-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 10px;
+  gap: 8px 24px;
 }
 
 /* 카드 전체가 버튼이다 */
@@ -459,9 +474,17 @@ summary {
   flex-direction: column;
   padding: 14px;
   font: inherit;
+  color: var(--text);
   text-align: left;
+  background: transparent;
   border: none;
+  border-top: 1px solid var(--control-line);
   cursor: pointer;
+}
+
+.home-card-urgent {
+  background: var(--dark);
+  border-top-color: var(--dark);
 }
 
 .home-card-title {
@@ -470,17 +493,17 @@ summary {
 }
 
 .home-card-headline {
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.35;
 }
 
-.home-card-urgent .home-card-headline {
-  color: var(--urgent);
-}
-
 .home-card-quiet .home-card-headline {
+  font-family: var(--sans);
   font-size: 16px;
+  letter-spacing: 0;
   font-weight: 400;
 }
 
@@ -491,7 +514,7 @@ summary {
   margin: 10px 0 0;
   padding: 12px 0 0;
   list-style: none;
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .home-card-list:empty {
@@ -559,11 +582,6 @@ summary {
   max-width: 460px;
 }
 
-.form-toggle > .form,
-.login-page .form {
-  padding: 16px;
-}
-
 .form label {
   display: flex;
   flex-direction: column;
@@ -580,9 +598,9 @@ summary {
   font: inherit;
   font-size: 16px;
   color: var(--text);
-  background: #ffffff;
+  background: var(--stone-light);
   border: 1px solid var(--control-line);
-  border-radius: 3px;
+  border-radius: 0;
   outline: none;
 }
 
@@ -605,8 +623,10 @@ summary {
 
 .order-section h2 {
   margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .order-section h3 {
@@ -618,14 +638,8 @@ summary {
 .order-candidates,
 .order-lines {
   margin: 0 0 16px;
-  padding: 0 14px;
-  list-style: none;
-}
-
-/* 저장된 발주를 고칠 때는 이미 라벨 안이라 안쪽 여백을 두지 않는다 */
-.label .order-candidates,
-.label .order-lines {
   padding: 0;
+  list-style: none;
 }
 
 .order-candidates li,
@@ -640,7 +654,7 @@ summary {
 
 .order-candidates li + li,
 .order-lines li + li {
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .order-candidates small,
@@ -674,7 +688,7 @@ summary {
   text-align: center;
 }
 
-/* 수정 중인 발주 라벨은 줄 전체를 써서 넓게 보여준다 */
+/* 수정 중인 발주는 줄 전체를 써서 넓게 보여준다 */
 .order-card-editing {
   grid-column: 1 / -1;
 }
@@ -700,6 +714,7 @@ summary {
 .order-message-draft {
   margin: 0 0 12px;
   padding: 12px 14px;
+  background: var(--stone-light);
 }
 
 .order-actions {
@@ -715,7 +730,6 @@ summary {
   padding: 16px;
   text-align: left;
   border: 1px solid var(--control-line);
-  border-radius: 3px;
 }
 
 .restore-box p {
@@ -745,12 +759,15 @@ summary {
   width: 100%;
   max-width: 400px;
   padding: 24px 20px 20px;
+  background: var(--stone);
 }
 
 .dialog h2 {
   margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .dialog p {
@@ -779,18 +796,17 @@ summary {
   font: inherit;
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
-  background: #b3262d;
-  border: 2px solid #b3262d;
-  border-radius: 3px;
-  box-shadow: 0 0 0 4px var(--glass);
+  color: var(--cream);
+  background: var(--rust);
+  border: 2px solid var(--rust);
+  box-shadow: 0 0 0 4px var(--stone);
   cursor: pointer;
 }
 
 /* 켜진 상태: 밝은 바탕에 빨간 글자로 바꿔 "지금 걸러 보는 중"임을 알린다 */
 .fab-active {
-  color: #b3262d;
-  background: var(--paper);
+  color: var(--rust);
+  background: var(--stone);
 }
 
 .fab-spacer {
@@ -838,11 +854,12 @@ summary {
   }
 
   h1 {
-    font-size: 34px;
+    font-size: 48px;
   }
 
   .page-head {
-    padding: 24px 0;
+    margin-bottom: 24px;
+    padding: 24px 0 32px;
   }
 
   .search {
@@ -860,6 +877,7 @@ summary {
   /* 자리가 넉넉하므로 분류를 밀지 않고 한눈에 보이게 줄을 바꾼다 */
   .tabs {
     flex-wrap: wrap;
+    row-gap: 0;
   }
 
   .fab {

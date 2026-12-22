@@ -11,7 +11,7 @@ type Props = {
   onRestore?: (id: number) => void
 }
 
-/** 키핑 보틀 목록. 병에 붙이는 라벨처럼 왼쪽에 술과 손님, 오른쪽에 기한을 적는다. 만료일이 빠른 병이 앞에 온다. */
+/** 키핑 보틀 목록. 왼쪽에 술과 손님, 오른쪽에 기한을 적는다. 만료일이 빠른 병이 앞에 온다. */
 function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Props) {
   if (keepings.length === 0) {
     return <p className="empty">{emptyMessage}</p>
@@ -28,7 +28,7 @@ function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Prop
         const expiryYear = keeping.expiresOn.slice(0, 4)
 
         return (
-          <li key={keeping.id} className="label">
+          <li key={keeping.id} className={status === '만료' ? 'label label-urgent' : 'label'}>
             <div className="label-body">
               <div className="label-main">
                 <strong className="label-name">{keeping.liquor}</strong>
@@ -39,7 +39,7 @@ function KeepingList({ keepings, today, emptyMessage, onClose, onRestore }: Prop
                 {keeping.location && <span className="label-line">위치 {keeping.location}</span>}
               </div>
 
-              <div className={status === '만료' ? 'label-side label-side-urgent' : 'label-side'}>
+              <div className="label-side">
                 <span>{status === '만료' || status === '임박' ? status : '기한'}</span>
                 <time className="label-figure" dateTime={keeping.expiresOn}>
                   {formatShortDate(keeping.expiresOn)}

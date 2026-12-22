@@ -103,7 +103,7 @@ export function formatDaysLeft(expiryDate: string, today: string): string {
   return daysLeft > 0 ? `${daysLeft}일 남음` : `${-daysLeft}일 지남`
 }
 
-/** 'YYYY-MM-DD'를 라벨에 크게 적을 짧은 날짜로 바꾼다. 예: '2026-12-13' → '12.13' */
+/** 'YYYY-MM-DD'를 목록에 크게 적을 짧은 날짜로 바꾼다. 예: '2026-12-13' → '12.13' */
 export function formatShortDate(date: string): string {
   return date.slice(5).replace('-', '.')
 }

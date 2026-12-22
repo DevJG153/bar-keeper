@@ -41,7 +41,7 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
         }
 
         return (
-          <li key={item.id} className="label">
+          <li key={item.id} className={reorder ? 'label label-urgent' : 'label'}>
             <div className="label-body">
               <div className="label-main">
                 <strong className="label-name">{item.name}</strong>
@@ -49,7 +49,7 @@ function ItemList({ items, emptyMessage, onUpdate }: Props) {
                 <span className="label-line">{item.category}</span>
               </div>
 
-              <div className={reorder ? 'label-side label-side-urgent' : 'label-side'}>
+              <div className="label-side">
                 <span>재고</span>
                 <span className="label-figure">
                   {item.quantity}

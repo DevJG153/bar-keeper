@@ -149,7 +149,7 @@ function HomePage({
 type CardProps = {
   title: string
   headline: string
-  urgent: boolean // 바로 처리할 일이 있으면 빨간 글자로 보여준다
+  urgent: boolean // 바로 처리할 일이 있으면 어두운 블록으로 눈에 띄게 한다
   quiet: boolean // 할 일이 없으면 흐리게 보여준다
   onClick: () => void
   children?: ReactNode
